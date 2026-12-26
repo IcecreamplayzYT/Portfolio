@@ -38,7 +38,7 @@ export function TopNav() {
 
   const onMarkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const now = Date.now();
-    markClicks.current = [...markClicks.current.filter((t) => now - t < 2400), now];
+    markClicks.current = [...markClicks.current.filter((t) => now - t < 5000), now];
     if (markClicks.current.length >= 2) {
       e.preventDefault();
     }
@@ -48,10 +48,10 @@ export function TopNav() {
     }
   };
 
-  const onClockClick = () => {
+  const onClockClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     const now = Date.now();
-    clockClicks.current = [...clockClicks.current.filter((t) => now - t < 1500), now];
-    if (clockClicks.current.length >= 3) {
+    clockClicks.current = [...clockClicks.current.filter((t) => now - t < 4000), now];
+    if (e.detail >= 3 || clockClicks.current.length >= 3) {
       clockClicks.current = [];
       setMetMode((m) => !m);
     }
