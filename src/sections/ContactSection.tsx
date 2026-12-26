@@ -21,7 +21,7 @@ export function ContactSection() {
     <>
       <section id="contact" data-chapter className="chapter rv" ref={ref}>
         <div className="chapter__inner">
-          <div className="idx">08</div>
+          <div className="idx">09</div>
           <h2 className="title">
             <span className="mask">
               <span>contact</span>

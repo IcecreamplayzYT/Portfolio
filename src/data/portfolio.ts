@@ -10,12 +10,13 @@ export const SOCIALS = [
 
 export const CHAPTER_LABELS = [
   "intro",
-  "coatroom",
   "antigrav-rpc",
-  "idroid",
-  "neodesigns",
-  "site-416",
+  "starlit",
   "anti nuke",
+  "idroid",
+  "site-416",
+  "animations",
+  "neodesigns",
   "about",
   "contact",
 ];

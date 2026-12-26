@@ -7,12 +7,13 @@ type Props = {
 
 const IDS = [
   "intro",
-  "coatroom",
   "antigrav-rpc",
-  "idroid",
-  "neodesigns",
-  "site-416",
+  "starlit",
   "anti-nuke",
+  "idroid",
+  "site-416",
+  "animations",
+  "neodesigns",
   "about",
   "contact",
 ];

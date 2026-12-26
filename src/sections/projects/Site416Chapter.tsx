@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useReveal } from "../../hooks/useReveal";
+import { dispatchStageEvent } from "../../scene/stageEvents";
 
 const DIVISIONS = [
   "Code of Ethics",
@@ -16,9 +17,21 @@ const DIVISIONS = [
 export function Site416Chapter() {
   const sectionRef = useReveal<HTMLElement>();
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const pulsedRef = useRef(false);
+
+  const openCount = DIVISIONS.filter((d) => open[d]).length;
+  const allOpen = openCount === DIVISIONS.length;
 
   const toggle = (name: string) => {
-    setOpen((prev) => ({ ...prev, [name]: !prev[name] }));
+    setOpen((prev) => {
+      const next = { ...prev, [name]: !prev[name] };
+      const count = DIVISIONS.filter((d) => next[d]).length;
+      if (count === DIVISIONS.length && !pulsedRef.current) {
+        pulsedRef.current = true;
+        dispatchStageEvent("declassify");
+      }
+      return next;
+    });
   };
 
   return (
@@ -51,6 +64,7 @@ export function Site416Chapter() {
               </li>
             ))}
           </ul>
+          {allOpen && <div className="dossier__cleared mono">[all 9 files declassified]</div>}
         </div>
 
         <div className="links">

@@ -5,12 +5,13 @@ import { useScrollTimeline } from "./hooks/useScrollTimeline";
 import { AboutSection } from "./sections/AboutSection";
 import { ContactSection } from "./sections/ContactSection";
 import { HeroSection } from "./sections/HeroSection";
+import { AnimationsChapter } from "./sections/projects/AnimationsChapter";
 import { AntigravRpcChapter } from "./sections/projects/AntigravRpcChapter";
 import { AntiNukeChapter } from "./sections/projects/AntiNukeChapter";
-import { CoatroomChapter } from "./sections/projects/CoatroomChapter";
 import { IdroidChapter } from "./sections/projects/IdroidChapter";
 import { NeoDesignsChapter } from "./sections/projects/NeoDesignsChapter";
 import { Site416Chapter } from "./sections/projects/Site416Chapter";
+import { StarlitChapter } from "./sections/projects/StarlitChapter";
 
 export function App() {
   const { progressRef, active, fill } = useScrollTimeline();
@@ -23,12 +24,13 @@ export function App() {
       <TimelineRail active={active} fill={fill} />
       <main>
         <HeroSection />
-        <CoatroomChapter />
         <AntigravRpcChapter />
-        <IdroidChapter />
-        <NeoDesignsChapter />
-        <Site416Chapter />
+        <StarlitChapter />
         <AntiNukeChapter />
+        <IdroidChapter />
+        <Site416Chapter />
+        <AnimationsChapter />
+        <NeoDesignsChapter />
         <AboutSection />
         <ContactSection />
       </main>

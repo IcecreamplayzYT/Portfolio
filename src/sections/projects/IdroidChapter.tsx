@@ -33,7 +33,7 @@ export function IdroidChapter() {
   return (
     <section id="idroid" data-chapter className="chapter ch-idroid rv" ref={sectionRef}>
       <div className="chapter__inner">
-        <div className="idx">03</div>
+        <div className="idx">04</div>
         <h2 className="title">
           <span className="mask">
             <span>iDroid</span>

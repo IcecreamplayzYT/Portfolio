@@ -17,7 +17,7 @@ export function HeroSection() {
           </span>
         </h1>
         <p className="hero__line">
-          uk developer. i build native tools, systems bridges, web apps and bots.
+          uk developer &amp; r6 animator. i build systems bridges, web apps and bots.
         </p>
       </div>
       <div className="hero__cue" aria-hidden="true">

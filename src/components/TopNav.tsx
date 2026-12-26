@@ -1,21 +1,81 @@
+import { useEffect, useRef, useState } from "react";
 import { useLondonTime } from "../hooks/useLondonTime";
+import { attachLiquidGlassNav } from "../lib/liquidGlassNav";
+import { dispatchStageEvent } from "../scene/stageEvents";
+
+const fmtMet = (sec: number) => {
+  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+};
 
 export function TopNav() {
   const time = useLondonTime();
+  const glassRef = useRef<HTMLDivElement>(null);
+
+  // Easter egg #2: click "realice" 5x -> wireframe space mode
+  const markClicks = useRef<number[]>([]);
+
+  // Easter egg #4: click london clock 3x -> live Mission Elapsed Time (MET)
+  const clockClicks = useRef<number[]>([]);
+  const [metMode, setMetMode] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const el = glassRef.current;
+    if (!el) return;
+    return attachLiquidGlassNav(el);
+  }, []);
+
+  useEffect(() => {
+    const start = Date.now();
+    const id = window.setInterval(() => {
+      setElapsed(Math.floor((Date.now() - start) / 1000));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const onMarkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const now = Date.now();
+    markClicks.current = [...markClicks.current.filter((t) => now - t < 2400), now];
+    if (markClicks.current.length >= 2) {
+      e.preventDefault();
+    }
+    if (markClicks.current.length >= 5) {
+      markClicks.current = [];
+      dispatchStageEvent("wireframe");
+    }
+  };
+
+  const onClockClick = () => {
+    const now = Date.now();
+    clockClicks.current = [...clockClicks.current.filter((t) => now - t < 1500), now];
+    if (clockClicks.current.length >= 3) {
+      clockClicks.current = [];
+      setMetMode((m) => !m);
+    }
+  };
 
   return (
     <header className="nav">
-      <a href="#intro" className="nav__mark">
+      <div ref={glassRef} className="nav__glass" aria-hidden="true" />
+      <a href="#intro" className="nav__mark" onClick={onMarkClick}>
         realice
       </a>
       <nav className="nav__links" aria-label="Primary">
-        <a href="#coatroom">work</a>
+        <a href="#antigrav-rpc">work</a>
         <a href="#about">about</a>
         <a href="#contact">contact</a>
       </nav>
-      <span className="nav__time mono" aria-label="London local time">
-        london {time}
-      </span>
+      <button
+        type="button"
+        className="nav__time mono"
+        onClick={onClockClick}
+        aria-label={metMode ? "Mission elapsed time" : "London local time"}
+      >
+        {metMode ? `met ${fmtMet(elapsed)}` : `london ${time}`}
+      </button>
     </header>
   );
 }

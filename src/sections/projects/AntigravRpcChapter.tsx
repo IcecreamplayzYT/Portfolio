@@ -11,6 +11,11 @@ const fmt = (sec: number) => {
   return `${h}:${m}:${s}`;
 };
 
+const pickOther = (current: (typeof STATES)[number]): (typeof STATES)[number] => {
+  const pool = STATES.filter((s) => s !== current);
+  return pool[Math.floor(Math.random() * pool.length)];
+};
+
 export function AntigravRpcChapter() {
   const sectionRef = useReveal<HTMLElement>();
   const [state, setState] = useState<(typeof STATES)[number]>("coding");
@@ -18,9 +23,17 @@ export function AntigravRpcChapter() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const id = setInterval(() => setElapsed((s) => s + 1), 1000);
-    return () => clearInterval(id);
+    const id = window.setInterval(() => setElapsed((s) => s + 1), 1000);
+    return () => window.clearInterval(id);
   }, []);
+
+  // Automatically switch to a random different state every 8s; resets whenever state changes manually.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      setState((prev) => pickOther(prev));
+    }, 8000);
+    return () => window.clearTimeout(id);
+  }, [state]);
 
   const copyCmd = () => {
     navigator.clipboard?.writeText(CMD).catch(() => {});
@@ -31,7 +44,7 @@ export function AntigravRpcChapter() {
   return (
     <section id="antigrav-rpc" data-chapter className="chapter ch-rpc rv" ref={sectionRef}>
       <div className="chapter__inner">
-        <div className="idx">02</div>
+        <div className="idx">01</div>
         <h2 className="title">
           <span className="mask">
             <span>antigrav-rpc</span>
@@ -43,7 +56,14 @@ export function AntigravRpcChapter() {
           <div className="rpc__card">
             <div className="rpc__head">playing antigravity</div>
             <div className="rpc__row">
-              <img className="rpc__sprite" key={state} src={`${import.meta.env.BASE_URL}sprites/gemini_${state === "running" ? "terminal" : state}.gif`} alt={state} width={96} height={96} />
+              <img
+                className="rpc__sprite"
+                key={state}
+                src={`${import.meta.env.BASE_URL}sprites/gemini_${state === "running" ? "terminal" : state}.gif`}
+                alt={state}
+                width={96}
+                height={96}
+              />
               <div className="rpc__meta">
                 <b>Antigravity</b>
                 <span className="rpc__state">{state}</span>

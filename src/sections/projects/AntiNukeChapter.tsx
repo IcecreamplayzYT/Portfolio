@@ -6,9 +6,11 @@ export function AntiNukeChapter() {
   return (
     <section id="anti-nuke" data-chapter className="chapter ch-anb rv" ref={sectionRef}>
       <div className="chapter__inner">
-        <div className="idx">06</div>
+        <div className="idx">03</div>
         <h2 className="title">
-          <span className="mask"><span>Anti Nuke Bot</span></span>
+          <span className="mask">
+            <span>Anti Nuke Bot</span>
+          </span>
         </h2>
         <p className="sub">discord server protection. i manage it.</p>
 
