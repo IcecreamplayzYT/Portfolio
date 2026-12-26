@@ -9,20 +9,26 @@ export function StarlitChapter() {
         <div className="idx">02</div>
         <h2 className="title">
           <span className="mask">
-            <span>Starlit</span>
+            <span>starlit</span>
           </span>
         </h2>
-        <p className="sub">currently down.</p>
+        <p className="sub">creative portfolio &amp; profile platform. currently down.</p>
 
         <div className="piece stl" aria-label="Starlit offline status">
           <div className="stl__meta mono">
-            <span>starlit</span>
+            <span>starlit profiles</span>
             <span>offline / standby</span>
           </div>
           <div className="stl__line" aria-hidden="true">
             <span />
           </div>
         </div>
+
+        <ul className="facts">
+          <li>built for showcasing creative work.</li>
+          <li>role: developer.</li>
+          <li>site is currently down.</li>
+        </ul>
       </div>
     </section>
   );

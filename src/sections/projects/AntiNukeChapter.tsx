@@ -9,7 +9,7 @@ export function AntiNukeChapter() {
         <div className="idx">03</div>
         <h2 className="title">
           <span className="mask">
-            <span>Anti Nuke Bot</span>
+            <span>anti nuke bot</span>
           </span>
         </h2>
         <p className="sub">discord server protection. i manage it.</p>

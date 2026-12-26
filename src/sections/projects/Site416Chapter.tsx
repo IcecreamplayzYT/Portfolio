@@ -40,7 +40,7 @@ export function Site416Chapter() {
         <div className="idx">05</div>
         <h2 className="title">
           <span className="mask">
-            <span>Site-416 Wiki</span>
+            <span>site-416 wiki</span>
           </span>
         </h2>
         <p className="sub">unofficial archival wiki for the site-416 roleplay community.</p>

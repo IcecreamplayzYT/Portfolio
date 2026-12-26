@@ -96,8 +96,6 @@ export function AntigravRpcChapter() {
         <ul className="facts">
           <li>shows your live model, what you are doing, session time and weekly usage on your discord profile.</li>
           <li>windows tray app (AntigravityRPC.exe), or install with npm (node 18+) on windows, macos and linux.</li>
-          <li>v1.5.3 reads the real project folder name instead of "scratch".</li>
-          <li>mit licensed. latest release v1.5.3.</li>
         </ul>
 
         <div className="links">

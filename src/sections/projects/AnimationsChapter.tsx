@@ -135,7 +135,7 @@ export function AnimationsChapter() {
         <div className="idx">06</div>
         <h2 className="title">
           <span className="mask">
-            <span>Animations</span>
+            <span>animations</span>
           </span>
         </h2>
         <p className="sub">freelance r6 animator. 4 years of experience in moon animator and blender.</p>
