@@ -3,7 +3,7 @@ import { useLondonTime } from "../hooks/useLondonTime";
 import { attachLiquidGlassNav } from "../lib/liquidGlassNav";
 import { dispatchStageEvent } from "../scene/stageEvents";
 
-const fmtMet = (sec: number) => {
+const fmtElapsed = (sec: number) => {
   const h = String(Math.floor(sec / 3600)).padStart(2, "0");
   const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
   const s = String(sec % 60).padStart(2, "0");
@@ -14,12 +14,13 @@ export function TopNav() {
   const time = useLondonTime();
   const glassRef = useRef<HTMLDivElement>(null);
 
-  // Easter egg #2: click "realice" 5x -> wireframe space mode
+  // Easter egg #2: click "realice" 5x -> fakeice + goofy wobbly wireframe space
   const markClicks = useRef<number[]>([]);
+  const [fakeMode, setFakeMode] = useState(false);
 
-  // Easter egg #4: click london clock 3x -> live Mission Elapsed Time (MET)
+  // Easter egg #4: click london clock 3x -> live "wasted HH:MM:SS here" counter
   const clockClicks = useRef<number[]>([]);
-  const [metMode, setMetMode] = useState(false);
+  const [goofyClock, setGoofyClock] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export function TopNav() {
     }
     if (markClicks.current.length >= 5) {
       markClicks.current = [];
+      setFakeMode((f) => !f);
       dispatchStageEvent("wireframe");
     }
   };
@@ -53,7 +55,7 @@ export function TopNav() {
     clockClicks.current = [...clockClicks.current.filter((t) => now - t < 4000), now];
     if (e.detail >= 3 || clockClicks.current.length >= 3) {
       clockClicks.current = [];
-      setMetMode((m) => !m);
+      setGoofyClock((m) => !m);
     }
   };
 
@@ -61,7 +63,7 @@ export function TopNav() {
     <header className="nav">
       <div ref={glassRef} className="nav__glass" aria-hidden="true" />
       <a href="#intro" className="nav__mark" onClick={onMarkClick}>
-        realice
+        {fakeMode ? "fakeice" : "realice"}
       </a>
       <nav className="nav__links" aria-label="Primary">
         <a href="#antigrav-rpc">work</a>
@@ -72,9 +74,9 @@ export function TopNav() {
         type="button"
         className="nav__time mono"
         onClick={onClockClick}
-        aria-label={metMode ? "Mission elapsed time" : "London local time"}
+        aria-label={goofyClock ? "Time spent on this page" : "London local time"}
       >
-        {metMode ? `met ${fmtMet(elapsed)}` : `london ${time}`}
+        {goofyClock ? `wasted ${fmtElapsed(elapsed)} here` : `london ${time}`}
       </button>
     </header>
   );

@@ -64,7 +64,11 @@ export function Site416Chapter() {
               </li>
             ))}
           </ul>
-          {allOpen && <div className="dossier__cleared mono">[all 9 files declassified]</div>}
+          {allOpen && (
+            <div className="dossier__cleared mono">
+              [clearance level 5: you really clicked all 9 of those huh]
+            </div>
+          )}
         </div>
 
         <div className="links">

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PortfolioStage } from "../scene/PortfolioStage";
 import { onStageEvent } from "../scene/stageEvents";
 
@@ -9,6 +9,8 @@ const ECLIPSE_WORD = "eclipse";
 export function StageCanvas({ progressRef }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const failed = useRef(false);
+  const [eclipseNote, setEclipseNote] = useState(false);
+  const noteTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -22,6 +24,13 @@ export function StageCanvas({ progressRef }: Props) {
       return;
     }
 
+    const triggerEclipseWithNote = () => {
+      stage.triggerEclipse();
+      setEclipseNote(true);
+      if (noteTimer.current) window.clearTimeout(noteTimer.current);
+      noteTimer.current = window.setTimeout(() => setEclipseNote(false), 7600);
+    };
+
     const onMove = (e: PointerEvent) => {
       stage.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
     };
@@ -33,13 +42,13 @@ export function StageCanvas({ progressRef }: Props) {
       stage.impulse(0.8);
     };
 
-    // Easter egg #3: double-click empty deep space -> meteor shower + spin impulse
+    // Easter egg #3: double-click empty space -> chaotic meteor burst + bouncy hyper-spin
     const onDblClick = (e: MouseEvent) => {
       if (isInteractiveTarget(e.target)) return;
       stage.triggerMeteorShower();
     };
 
-    // Easter egg #1: type "eclipse" anywhere -> 3D solar eclipse with corona rim
+    // Easter egg #1: type "eclipse" anywhere -> shuts off the sun + goofy wobbling ring + deadpan caption
     let typed = "";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
@@ -48,15 +57,15 @@ export function StageCanvas({ progressRef }: Props) {
       typed = (typed + e.key.toLowerCase()).slice(-ECLIPSE_WORD.length);
       if (typed === ECLIPSE_WORD) {
         typed = "";
-        stage.triggerEclipse();
+        triggerEclipseWithNote();
       }
     };
 
     const offEvents = onStageEvent((name) => {
-      if (name === "eclipse") stage.triggerEclipse();
+      if (name === "eclipse") triggerEclipseWithNote();
       else if (name === "wireframe") stage.toggleWireframe();
       else if (name === "meteor") stage.triggerMeteorShower();
-      else if (name === "declassify") stage.impulse(1.2);
+      else if (name === "declassify") stage.triggerBoing();
     });
 
     let raf = 0;
@@ -72,6 +81,7 @@ export function StageCanvas({ progressRef }: Props) {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       cancelAnimationFrame(raf);
+      if (noteTimer.current) window.clearTimeout(noteTimer.current);
       offEvents();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
@@ -81,5 +91,14 @@ export function StageCanvas({ progressRef }: Props) {
     };
   }, [progressRef]);
 
-  return <canvas ref={ref} className="stage" aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={ref} className="stage" aria-hidden="true" />
+      {eclipseNote && (
+        <div className="egg-note mono" role="status" aria-live="polite">
+          who turned off the sun
+        </div>
+      )}
+    </>
+  );
 }

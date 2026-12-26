@@ -138,6 +138,9 @@ export class PortfolioStage {
   private scene = new THREE.Scene();
   private camera: THREE.PerspectiveCamera;
   private planetGroup = new THREE.Group();
+  private planetMesh: THREE.Mesh;
+  private hiGeo: THREE.SphereGeometry;
+  private loGeo: THREE.IcosahedronGeometry;
   private planetMat: THREE.ShaderMaterial;
   private atmoMesh: THREE.Mesh;
   private atmoMat: THREE.ShaderMaterial;
@@ -152,14 +155,17 @@ export class PortfolioStage {
   private raf = 0;
   private scrollSm = 0;
   private spin = 0;
+  private spinVel = 0;
   private running = true;
   private reduced: boolean;
   private mobile = false;
 
-  // springs & easter-egg state
+  // springs & goofy easter-egg state
   private pointer = new THREE.Vector2();
   private pointerTarget = new THREE.Vector2();
   private pulse = 0;
+  private boing = 0;
+  private boingPhase = 0;
   private progress = 0;
   private progressTarget = 0;
   private scrollPx = 0;
@@ -176,7 +182,7 @@ export class PortfolioStage {
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
     this.camera.position.set(0, 0, 6);
 
-    // standalone planet
+    // standalone planet (swaps to chunky low-poly icosahedron in goofy fakeice wireframe mode)
     this.planetMat = new THREE.ShaderMaterial({
       vertexShader: planetVert,
       fragmentShader: planetFrag,
@@ -189,8 +195,10 @@ export class PortfolioStage {
         uEclipse: { value: 0 },
       },
     });
-    const planet = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 128), this.planetMat);
-    this.planetGroup.add(planet);
+    this.hiGeo = new THREE.SphereGeometry(1, 128, 128);
+    this.loGeo = new THREE.IcosahedronGeometry(1, 2);
+    this.planetMesh = new THREE.Mesh(this.hiGeo, this.planetMat);
+    this.planetGroup.add(this.planetMesh);
 
     this.atmoMat = new THREE.ShaderMaterial({
       vertexShader: atmoVert,
@@ -258,8 +266,8 @@ export class PortfolioStage {
       this.scene.add(pts);
     }
 
-    // meteor pool (only fired by the double-click space easter egg)
-    for (let i = 0; i < 6; i++) {
+    // chaotic meteor pool (only fired on double-click empty space)
+    for (let i = 0; i < 14; i++) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
       const mat = new THREE.LineBasicMaterial({ color: 0xeceee8, transparent: true, opacity: 0, depthWrite: false });
@@ -297,33 +305,45 @@ export class PortfolioStage {
     this.scrollPx = px;
   }
 
+  // Goofy elastic squash-and-stretch wobble (Site-416 declassify & double-click)
+  triggerBoing(power = 1) {
+    this.boing = Math.min(1.6, Math.max(this.boing, power));
+    this.boingPhase = 0;
+    this.pulse = 1.1;
+  }
+
+  // Goofy fakeice wireframe mode: chunky low-poly spinning potato-planet
   toggleWireframe() {
     this.wireframe = !this.wireframe;
+    this.planetMesh.geometry = this.wireframe ? this.loGeo : this.hiGeo;
     this.planetMat.wireframe = this.wireframe;
     this.ringMat.wireframe = this.wireframe;
     this.ring2Mat.wireframe = this.wireframe;
     this.atmoMesh.visible = !this.wireframe;
-    this.pulse = 1;
+    this.triggerBoing(0.95);
+    if (this.wireframe) this.spinVel += 5.5;
   }
 
+  // Goofy eclipse: shuts off the sun + wobbling plate-spin ring
   triggerEclipse() {
-    this.eclipseClock = 8.5;
+    this.eclipseClock = 7.6;
     this.pulse = 0.85;
   }
 
+  // Goofy chaotic meteor burst going every random direction + bouncy hyper-spin
   triggerMeteorShower() {
-    this.spin += 0.9;
-    this.pulse = 0.9;
+    this.spinVel += 11;
+    this.triggerBoing(1.2);
     for (let i = 0; i < this.meteors.length; i++) {
       const slot = this.meteors[i];
       slot.active = true;
-      slot.age = -i * 0.13;
-      slot.life = 0.55 + Math.random() * 0.4;
-      slot.len = 1.4 + Math.random() * 1.4;
-      slot.start.set((Math.random() - 0.25) * 20, 3.5 + Math.random() * 7, -12 - Math.random() * 14);
-      const speed = 13 + Math.random() * 9;
-      const ang = -0.35 - Math.random() * 0.45;
-      slot.vel.set(-Math.cos(ang) * speed, Math.sin(ang) * speed, 0);
+      slot.age = -i * 0.055;
+      slot.life = 0.45 + Math.random() * 0.45;
+      slot.len = 1.3 + Math.random() * 1.9;
+      slot.start.set((Math.random() - 0.5) * 20, (Math.random() - 0.5) * 12, -10 - Math.random() * 16);
+      const speed = 15 + Math.random() * 14;
+      const ang = Math.random() * Math.PI * 2; // every direction including sideways & upwards
+      slot.vel.set(Math.cos(ang) * speed, Math.sin(ang) * speed, 0);
       slot.line.visible = false;
     }
   }
@@ -360,9 +380,14 @@ export class PortfolioStage {
     // fast settle (~0.5s) so it stops when you stop; fast scrolls add a spin
     const prevProgress = this.progress;
     this.progress += (this.progressTarget - this.progress) * (1 - Math.exp(-dt * 9));
-    this.spin += (this.progress - prevProgress) * 2.4;
+    this.spin += (this.progress - prevProgress) * 2.4 + this.spinVel * dt;
+    this.spinVel *= Math.exp(-dt * 2.1);
     this.scrollSm += (this.scrollPx / (window.innerHeight || 1) - this.scrollSm) * (1 - Math.exp(-dt * 9));
     this.pulse *= Math.exp(-dt * 2.5);
+
+    // elastic boing decay
+    this.boingPhase += dt * 15;
+    this.boing *= Math.exp(-dt * 2.8);
 
     if (this.eclipseClock > 0) this.eclipseClock = Math.max(0, this.eclipseClock - dt);
     const targetEclipse = this.eclipseClock > 1.2 ? 1 : this.eclipseClock / 1.2;
@@ -370,22 +395,31 @@ export class PortfolioStage {
 
     const s = sampleChapter(this.progress);
 
-    // standalone planet placement
+    // standalone planet placement + goofy squash-and-stretch / fakeice wobble
     const px = this.mobile ? s.planetX * 0.35 : s.planetX;
     const py = this.mobile ? s.planetY + 0.9 : s.planetY;
     const sc = this.mobile ? s.scale * 0.8 : s.scale;
+    const boingWave = Math.sin(this.boingPhase) * this.boing * 0.16 * motion;
+    const wireWobble = this.wireframe ? Math.sin(t * 4.5) * 0.07 * motion : 0;
+    const sx = sc * (1 + boingWave + wireWobble);
+    const sy = sc * (1 - boingWave * 0.9 - wireWobble);
+    const sz = sc * (1 + boingWave * 0.5);
+
     this.planetGroup.position.set(px + this.pointer.x * 0.12 * motion, py + this.pointer.y * 0.08 * motion, 0);
-    this.planetGroup.scale.setScalar(sc);
-    this.planetGroup.rotation.y = t * 0.04 * motion + this.spin * motion + this.pointer.x * 0.25 * motion;
-    this.planetGroup.rotation.x = -this.pointer.y * 0.15 * motion;
+    this.planetGroup.scale.set(sx, sy, sz);
+    const baseSpin = this.wireframe ? t * 1.15 : t * 0.04;
+    this.planetGroup.rotation.y = baseSpin * motion + this.spin * motion + this.pointer.x * 0.25 * motion;
+    this.planetGroup.rotation.x =
+      -this.pointer.y * 0.15 * motion + (this.wireframe ? Math.sin(t * 2.3) * 0.28 * motion : 0);
 
     const pivot = this.planetGroup.getObjectByName("ringPivot")!;
-    pivot.rotation.z = s.tilt + this.pointer.x * 0.1 * motion;
-    pivot.rotation.x = 0.25 + this.pointer.y * 0.1 * motion;
+    const plateWobble = this.eclipseLevel * Math.sin(t * 6.5) * 0.55 * motion;
+    pivot.rotation.z = s.tilt + this.pointer.x * 0.1 * motion + plateWobble;
+    pivot.rotation.x = 0.25 + this.pointer.y * 0.1 * motion + this.eclipseLevel * Math.cos(t * 5.2) * 0.45 * motion;
     this.ring.scale.setScalar(1 + this.pulse * 0.06);
     this.ring2.scale.setScalar(1 + this.pulse * 0.1);
-    this.ringMat.opacity = (this.wireframe ? 0.55 : 0.28) + this.pulse * 0.4;
-    this.ring2Mat.opacity = s.ring2 * ((this.wireframe ? 0.45 : 0.22) + this.pulse * 0.3);
+    this.ringMat.opacity = (this.wireframe ? 0.6 : 0.28) + this.pulse * 0.4;
+    this.ring2Mat.opacity = s.ring2 * ((this.wireframe ? 0.5 : 0.22) + this.pulse * 0.3);
 
     const sun = new THREE.Vector3(Math.cos(s.sunAngle), 0.35, Math.sin(s.sunAngle) * 0.6 + 0.5).normalize();
     this.planetMat.uniforms.uSun.value.copy(sun);
@@ -409,7 +443,7 @@ export class PortfolioStage {
       layer.position.y = this.scrollSm * f * 1.2 * motion - this.pointer.y * f * 0.4 * motion;
     }
 
-    // active easter-egg meteors
+    // active chaotic easter-egg meteors
     if (motion > 0) {
       for (const m of this.meteors) {
         if (!m.active) continue;
@@ -430,7 +464,7 @@ export class PortfolioStage {
         attr.setXYZ(0, headX, headY, m.start.z);
         attr.setXYZ(1, headX - dir.x * tailLen, headY - dir.y * tailLen, m.start.z);
         attr.needsUpdate = true;
-        m.mat.opacity = Math.sin(p * Math.PI) * 0.65;
+        m.mat.opacity = Math.sin(p * Math.PI) * 0.72;
       }
     }
 
@@ -442,6 +476,8 @@ export class PortfolioStage {
     cancelAnimationFrame(this.raf);
     window.removeEventListener("resize", this.resize);
     document.removeEventListener("visibilitychange", this.onVisibility);
+    this.hiGeo.dispose();
+    this.loGeo.dispose();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose();
