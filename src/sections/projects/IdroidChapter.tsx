@@ -39,7 +39,7 @@ export function IdroidChapter() {
             <span>iDroid</span>
           </span>
         </h2>
-        <p className="sub">native c++ ios phone.app telephony bridge, dual-sim &amp; mediastore sync.</p>
+        <p className="sub">fork of tiann/iDroid, which runs ios on android. my part: phone.app dial forwarding, telephony call bridge, dual-sim status bar info and mediastore photos sync.</p>
 
         <div className="piece dr" data-interactive>
           <div className="dr__path mono">
