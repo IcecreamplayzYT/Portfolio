@@ -142,6 +142,15 @@ export function CoatroomChapter() {
           />
         </div>
 
+        <ul className="facts">
+          <li>C++20, Direct3D 11, Dear ImGui. windows only.</li>
+          <li>loads .obj and .fbx. 3D viewport synced with a 4096×4096 UV canvas.</li>
+          <li>bezier pen, mirror preview, layers, 200-step undo.</li>
+          <li>4K PNG export and a 1080p photo render (F12).</li>
+          <li>offline by default. zero telemetry.</li>
+          <li>latest release v1.3.0 adds FBX support.</li>
+        </ul>
+
         <div className="links">
           <a
             className="ln"
