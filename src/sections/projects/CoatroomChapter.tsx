@@ -125,12 +125,14 @@ export function CoatroomChapter() {
       cx.strokeStyle = "rgba(47,230,206,0.22)";
       for (const ring of BODY) {
         cx.beginPath();
-        ring.forEach((p, i) => { const [a, b] = proj(p); i ? cx.lineTo(a, b) : cx.moveTo(a, b); });
+        ring.forEach((p, i) => { const [a, b] = proj(p); if (i) cx.lineTo(a, b);
+          else cx.moveTo(a, b); });
         cx.stroke();
       }
       for (let k = 0; k <= 18; k += 3) {
         cx.beginPath();
-        BODY.forEach((ring, i) => { const [a, b] = proj(ring[k]); i ? cx.lineTo(a, b) : cx.moveTo(a, b); });
+        BODY.forEach((ring, i) => { const [a, b] = proj(ring[k]); if (i) cx.lineTo(a, b);
+          else cx.moveTo(a, b); });
         cx.stroke();
       }
       // livery stripe follows the UV curve, mirrored on both sides
@@ -143,7 +145,8 @@ export function CoatroomChapter() {
           const k = Math.round((stripeAngle(x) / Math.PI) * 18);
           const p = ring[Math.min(18, Math.max(0, side === 1 ? k : 18 - k))];
           const [a, b] = proj(p);
-          i ? cx.lineTo(a, b) : cx.moveTo(a, b);
+          if (i) cx.lineTo(a, b);
+          else cx.moveTo(a, b);
         });
         cx.stroke();
       }
