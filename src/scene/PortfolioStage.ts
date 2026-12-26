@@ -102,8 +102,8 @@ const starVert = /* glsl */ `
   varying float vAlpha;
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uDpr * (2.2 + 50.0 / -mv.z);
-    vAlpha = 0.45 + 0.55 * sin(uTime * 1.6 + aPhase);
+    gl_PointSize = max(1.0, aSize * uDpr * (0.4 + 12.0 / -mv.z));
+    vAlpha = 0.3 + 0.7 * fract(aPhase * 7.31);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -114,7 +114,7 @@ const starFrag = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     float d = length(c);
     float a = smoothstep(0.5, 0.0, d);
-    gl_FragColor = vec4(vec3(0.94, 0.93, 0.91), min(1.0, a * vAlpha * 1.4));
+    gl_FragColor = vec4(vec3(0.94, 0.93, 0.91), min(1.0, a * vAlpha * 1.3));
   }
 `;
 
@@ -222,7 +222,7 @@ export class PortfolioStage {
         pos[i * 3] = (Math.random() - 0.5) * l.spread * 1.6;
         pos[i * 3 + 1] = (Math.random() - 0.5) * l.spread * 2.4;
         pos[i * 3 + 2] = l.z + (Math.random() - 0.5) * 4;
-        size[i] = l.size * (0.5 + Math.random());
+        size[i] = l.size * (0.4 + Math.pow(Math.random(), 4) * 1.6);
         phase[i] = Math.random() * Math.PI * 2;
       }
       g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
