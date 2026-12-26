@@ -46,6 +46,12 @@ export function AntiNukeChapter() {
           </svg>
         </div>
 
+        <ul className="facts">
+          <li>i manage it.</li>
+          <li>22.5k servers.</li>
+          <li>2m users.</li>
+        </ul>
+
         <div className="links">
           <a
             className="ln"

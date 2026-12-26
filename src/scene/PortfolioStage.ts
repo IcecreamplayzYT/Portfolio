@@ -102,7 +102,7 @@ const starVert = /* glsl */ `
   varying float vAlpha;
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = aSize * uDpr * (8.0 / -mv.z);
+    gl_PointSize = aSize * uDpr * (2.2 + 50.0 / -mv.z);
     vAlpha = 0.45 + 0.55 * sin(uTime * 1.6 + aPhase);
     gl_Position = projectionMatrix * mv;
   }
@@ -114,7 +114,7 @@ const starFrag = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     float d = length(c);
     float a = smoothstep(0.5, 0.0, d);
-    gl_FragColor = vec4(vec3(0.94, 0.93, 0.91), a * vAlpha);
+    gl_FragColor = vec4(vec3(0.94, 0.93, 0.91), min(1.0, a * vAlpha * 1.4));
   }
 `;
 
@@ -133,6 +133,7 @@ export class PortfolioStage {
   private starMat: THREE.ShaderMaterial;
   private clock = new THREE.Clock();
   private raf = 0;
+  private scrollSm = 0;
   private running = true;
   private reduced: boolean;
 
@@ -282,7 +283,12 @@ export class PortfolioStage {
     const prev = this.pointer.clone();
     this.pointer.lerp(this.pointerTarget, k);
     this.pointerVel.copy(this.pointer).sub(prev);
-    this.progress += (this.progressTarget - this.progress) * (1 - Math.exp(-dt * 5));
+    const dp = (this.progressTarget - this.progress) * (1 - Math.exp(-dt * 5));
+    const maxStep = dt * 1.6; // cap speed so long jumps glide instead of whipping
+    this.progress += Math.max(-maxStep, Math.min(maxStep, dp));
+    const vhNow = window.innerHeight || 1;
+    const sd = this.scrollPx / vhNow - this.scrollSm;
+    this.scrollSm += Math.max(-dt * 2.5, Math.min(dt * 2.5, sd * (1 - Math.exp(-dt * 6))));
     this.pulse *= Math.exp(-dt * 2.5);
 
     const s = sampleChapter(this.progress);
@@ -319,12 +325,11 @@ export class PortfolioStage {
     this.starMat.uniforms.uTime.value = t * motion;
 
     // star parallax from pointer and scroll depth
-    const vh = window.innerHeight || 1;
     for (const layer of this.starLayers) {
       const d = layer.userData.depth as number;
       const f = 8 / d;
       layer.position.x = -this.pointer.x * f * 0.6 * motion;
-      layer.position.y = (this.scrollPx / vh) * f * 1.2 * motion - this.pointer.y * f * 0.4 * motion;
+      layer.position.y = this.scrollSm * f * 1.2 * motion - this.pointer.y * f * 0.4 * motion;
     }
 
     this.camera.position.z = s.camZ;

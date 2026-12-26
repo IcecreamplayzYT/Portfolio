@@ -13,7 +13,7 @@ export function AboutSection() {
           </span>
         </h2>
         <p className="about__body">
-          uk developer building whatever catches my interest —{" "}
+          uk developer building whatever catches my interest,{" "}
           <span>from native c++ graphics tools and systems bridges to web apps and bots.</span>
         </p>
       </div>
