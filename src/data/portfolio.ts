@@ -16,7 +16,6 @@ export const CHAPTER_LABELS = [
   "idroid",
   "site-416",
   "animations",
-  "neodesigns",
   "about",
   "contact",
 ];

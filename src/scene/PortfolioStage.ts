@@ -40,31 +40,29 @@ const planetFrag = /* glsl */ `
     vec3 v = normalize(vViewDir);
     vec3 s = normalize(uSun);
 
-    // latitude bands + subtle terrain relief
-    float warp = fbm(vPos * 2.1 + vec3(uTime * 0.016, 0.0, 0.0));
-    float bands = sin(vPos.y * 8.5 + warp * 3.8) * 0.5 + 0.5;
-    float detail = fbm(vPos * 7.2 - uTime * 0.008);
-    float micro = vnoise(vPos * 18.0);
-    vec3 base = uSurface * (0.5 + 0.34 * bands + 0.24 * detail + 0.07 * micro);
+    // latitude bands warped by fbm, slowly drifting
+    float warp = fbm(vPos * 2.2 + vec3(uTime * 0.02, 0.0, 0.0));
+    float bands = sin(vPos.y * 9.0 + warp * 4.0) * 0.5 + 0.5;
+    float detail = fbm(vPos * 7.0 - uTime * 0.01);
+    vec3 base = uSurface * (0.55 + 0.35 * bands + 0.25 * detail);
 
     float ndl = dot(n, s);
-    float day = smoothstep(-0.14, 0.38, ndl) * (1.0 - uEclipse * 0.88);
-    float terminator = smoothstep(-0.14, 0.04, ndl) * (1.0 - smoothstep(0.04, 0.28, ndl));
+    float day = smoothstep(-0.12, 0.35, ndl) * (1.0 - uEclipse * 0.88);
+    float terminator = smoothstep(-0.12, 0.05, ndl) * (1.0 - smoothstep(0.05, 0.3, ndl));
 
     vec3 col = base * day;
-    col += uAtmo * terminator * (0.22 * (1.0 - uEclipse * 0.5));
-    // quiet night side so silhouette survives cleanly
-    col += base * (0.022 + 0.014 * detail);
+    col += uAtmo * terminator * 0.18 * (1.0 - uEclipse * 0.5);
+    // faint night side so the silhouette survives
+    col += base * 0.025;
 
-    // fresnel rim + eclipse corona
+    // fresnel rim on the lit side + eclipse corona
     float fres = pow(1.0 - max(dot(v, n), 0.0), 3.0);
-    float litRim = 0.22 + 0.78 * smoothstep(-0.32, 0.6, ndl);
-    col += uAtmo * fres * litRim * (0.78 + uPulse * 0.75) * (1.0 - uEclipse * 0.35);
+    col += uAtmo * fres * (0.25 + 0.75 * smoothstep(-0.3, 0.6, ndl)) * (0.8 + uPulse * 0.8) * (1.0 - uEclipse * 0.35);
     col += mix(uAtmo, vec3(1.0, 0.98, 0.94), 0.55) * pow(fres, 1.35) * uEclipse * 1.45;
 
-    // restrained specular glint
+    // specular glint
     vec3 h = normalize(s + v);
-    col += vec3(0.98, 0.97, 0.95) * pow(max(dot(n, h), 0.0), 64.0) * 0.24 * day;
+    col += vec3(1.0) * pow(max(dot(n, h), 0.0), 60.0) * 0.25 * day;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -90,9 +88,9 @@ const atmoFrag = /* glsl */ `
   varying vec3 vViewDir;
   void main() {
     vec3 n = normalize(vWorldNormal);
-    float rim = pow(1.0 - abs(dot(normalize(vViewDir), n)), 2.5);
+    float rim = pow(1.0 - abs(dot(normalize(vViewDir), n)), 2.6);
     float lit = smoothstep(-0.4, 0.7, dot(n, normalize(uSun)));
-    float baseA = rim * (0.14 + 0.86 * lit) * (0.85 + uPulse * 0.6);
+    float baseA = rim * (0.15 + 0.85 * lit) * (0.9 + uPulse);
     float coronaA = pow(rim, 1.4) * uEclipse * 0.95;
     vec3 col = mix(uAtmo, vec3(0.98, 0.97, 0.94), uEclipse * 0.45);
     float a = min(1.0, baseA * (1.0 - uEclipse * 0.4) + coronaA);
@@ -100,26 +98,7 @@ const atmoFrag = /* glsl */ `
   }
 `;
 
-const moonFrag = /* glsl */ `
-  uniform vec3 uSun;
-  uniform vec3 uAtmo;
-  varying vec3 vWorldNormal;
-  varying vec3 vViewDir;
-  varying vec3 vPos;
-  ${noise}
-  void main() {
-    vec3 n = normalize(vWorldNormal);
-    float c = fbm(vPos * 4.5);
-    float ndl = dot(n, normalize(uSun));
-    float day = smoothstep(-0.12, 0.35, ndl);
-    vec3 base = vec3(0.54, 0.56, 0.6) * (0.65 + 0.45 * c);
-    float rim = pow(1.0 - max(dot(normalize(vViewDir), n), 0.0), 3.2);
-    vec3 col = base * (0.04 + 0.96 * day) + uAtmo * rim * 0.25 * (0.2 + 0.8 * day);
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
-
-// Static random stars (no blinking, small crisp points)
+// Small, static, non-blinking random stars
 const starVert = /* glsl */ `
   attribute float aSize;
   attribute float aPhase;
@@ -128,7 +107,7 @@ const starVert = /* glsl */ `
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_PointSize = max(1.0, aSize * uDpr * (0.4 + 12.0 / -mv.z));
-    vAlpha = 0.28 + 0.72 * fract(aPhase * 7.31);
+    vAlpha = 0.3 + 0.7 * fract(aPhase * 7.31);
     gl_Position = projectionMatrix * mv;
   }
 `;
@@ -139,64 +118,7 @@ const starFrag = /* glsl */ `
     vec2 c = gl_PointCoord - 0.5;
     float d = length(c);
     float a = smoothstep(0.5, 0.0, d);
-    gl_FragColor = vec4(vec3(0.94, 0.93, 0.91), min(1.0, a * vAlpha * 1.25));
-  }
-`;
-
-// Fine orbital dust ring particles
-const dustVert = /* glsl */ `
-  attribute float aSize;
-  attribute float aShade;
-  uniform float uDpr;
-  varying float vShade;
-  void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
-    gl_PointSize = max(1.0, aSize * uDpr * (4.2 / -mv.z));
-    vShade = aShade;
-    gl_Position = projectionMatrix * mv;
-  }
-`;
-
-const dustFrag = /* glsl */ `
-  uniform vec3 uColor;
-  uniform float uOpacity;
-  varying float vShade;
-  void main() {
-    float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.05, d) * vShade * uOpacity;
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(uColor, a);
-  }
-`;
-
-// Ultra-subtle deep space nebula band
-const nebulaVert = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const nebulaFrag = /* glsl */ `
-  uniform vec3 uAtmo;
-  uniform float uTime;
-  varying vec2 vUv;
-  float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
-  float n2(vec2 p) {
-    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(h2(i), h2(i + vec2(1,0)), f.x), mix(h2(i + vec2(0,1)), h2(i + vec2(1,1)), f.x), f.y);
-  }
-  float fbm2(vec2 p) { float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { v += a * n2(p); p *= 2.04; a *= 0.5; } return v; }
-  void main() {
-    vec2 p = vUv - 0.5;
-    float diag = exp(-pow((p.y * 1.15 - p.x * 0.45 + 0.05) * 3.1, 2.0));
-    float cloud = fbm2(vUv * 3.2 + vec2(uTime * 0.004, -uTime * 0.002));
-    float mask = smoothstep(0.26, 0.82, cloud) * diag;
-    float radial = smoothstep(0.75, 0.15, length(p));
-    float a = mask * radial * 0.095;
-    vec3 col = mix(vec3(0.24, 0.28, 0.34), uAtmo, 0.42);
-    gl_FragColor = vec4(col, a);
+    gl_FragColor = vec4(vec3(0.94, 0.93, 0.91), min(1.0, a * vAlpha * 1.3));
   }
 `;
 
@@ -223,16 +145,9 @@ export class PortfolioStage {
   private ring2: THREE.Mesh;
   private ringMat: THREE.MeshBasicMaterial;
   private ring2Mat: THREE.MeshBasicMaterial;
-  private dustPoints: THREE.Points;
-  private dustMat: THREE.ShaderMaterial;
-  private moon: THREE.Mesh;
-  private moonMat: THREE.ShaderMaterial;
-  private nebulaMat: THREE.ShaderMaterial;
   private starLayers: THREE.Points[] = [];
   private starMat: THREE.ShaderMaterial;
   private meteors: Meteor[] = [];
-  private nextMeteor = 9;
-
   private clock = new THREE.Clock();
   private raf = 0;
   private scrollSm = 0;
@@ -249,13 +164,11 @@ export class PortfolioStage {
   private progressTarget = 0;
   private scrollPx = 0;
   private wireframe = false;
-  private eclipseClock = 0; // >0 counts down from 8.5s
+  private eclipseClock = 0;
   private eclipseLevel = 0;
-  private lookTarget = new THREE.Vector3();
 
   constructor(canvas: HTMLCanvasElement) {
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.mobile = window.innerWidth < 760;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setClearColor(0x000000, 0);
@@ -263,20 +176,7 @@ export class PortfolioStage {
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 200);
     this.camera.position.set(0, 0, 6);
 
-    // deep-space nebula veil
-    this.nebulaMat = new THREE.ShaderMaterial({
-      vertexShader: nebulaVert,
-      fragmentShader: nebulaFrag,
-      uniforms: { uAtmo: { value: new THREE.Color(0xc8d2de) }, uTime: { value: 0 } },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const nebula = new THREE.Mesh(new THREE.PlaneGeometry(96, 56), this.nebulaMat);
-    nebula.position.set(0, 0, -48);
-    this.scene.add(nebula);
-
-    // planet
+    // standalone planet
     this.planetMat = new THREE.ShaderMaterial({
       vertexShader: planetVert,
       fragmentShader: planetFrag,
@@ -289,8 +189,7 @@ export class PortfolioStage {
         uEclipse: { value: 0 },
       },
     });
-    const segs = this.mobile ? 72 : 112;
-    const planet = new THREE.Mesh(new THREE.SphereGeometry(1, segs, segs), this.planetMat);
+    const planet = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 128), this.planetMat);
     this.planetGroup.add(planet);
 
     this.atmoMat = new THREE.ShaderMaterial({
@@ -307,70 +206,24 @@ export class PortfolioStage {
       side: THREE.BackSide,
       depthWrite: false,
     });
-    this.atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(1.15, 72, 72), this.atmoMat);
+    this.atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(1.14, 96, 96), this.atmoMat);
     this.planetGroup.add(this.atmoMesh);
 
-    // hairline orbital rings
-    this.ringMat = new THREE.MeshBasicMaterial({ color: 0xc8d2de, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
-    this.ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.564, 220), this.ringMat);
+    this.ringMat = new THREE.MeshBasicMaterial({ color: 0xc8d2de, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(1.55, 1.565, 256), this.ringMat);
     this.ring.rotation.x = Math.PI / 2;
     this.ring2Mat = this.ringMat.clone();
     this.ring2Mat.opacity = 0;
-    this.ring2 = new THREE.Mesh(new THREE.RingGeometry(1.82, 1.828, 220), this.ring2Mat);
+    this.ring2 = new THREE.Mesh(new THREE.RingGeometry(1.8, 1.808, 256), this.ring2Mat);
     this.ring2.rotation.x = Math.PI / 2;
-
-    // fine particle dust ring
-    const dustCount = this.mobile ? 420 : 1200;
-    const dustGeo = new THREE.BufferGeometry();
-    const dustPos = new Float32Array(dustCount * 3);
-    const dustSize = new Float32Array(dustCount);
-    const dustShade = new Float32Array(dustCount);
-    for (let i = 0; i < dustCount; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const band = Math.random();
-      const rad = band < 0.72 ? 1.44 + Math.random() * 0.34 : 1.78 + Math.random() * 0.24;
-      dustPos[i * 3] = Math.cos(a) * rad;
-      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 0.018;
-      dustPos[i * 3 + 2] = Math.sin(a) * rad;
-      dustSize[i] = 0.45 + Math.pow(Math.random(), 3) * 1.15;
-      dustShade[i] = 0.2 + Math.random() * 0.65;
-    }
-    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-    dustGeo.setAttribute("aSize", new THREE.BufferAttribute(dustSize, 1));
-    dustGeo.setAttribute("aShade", new THREE.BufferAttribute(dustShade, 1));
-    this.dustMat = new THREE.ShaderMaterial({
-      vertexShader: dustVert,
-      fragmentShader: dustFrag,
-      uniforms: {
-        uDpr: { value: this.renderer.getPixelRatio() },
-        uColor: { value: new THREE.Color(0xc8d2de) },
-        uOpacity: { value: 0.34 },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    this.dustPoints = new THREE.Points(dustGeo, this.dustMat);
-
-    // subtle orbiting moon
-    this.moonMat = new THREE.ShaderMaterial({
-      vertexShader: planetVert,
-      fragmentShader: moonFrag,
-      uniforms: {
-        uSun: { value: new THREE.Vector3(1, 0.4, 0.6) },
-        uAtmo: { value: new THREE.Color(0xc8d2de) },
-      },
-    });
-    this.moon = new THREE.Mesh(new THREE.SphereGeometry(0.145, 36, 36), this.moonMat);
-
     const ringPivot = new THREE.Group();
-    ringPivot.add(this.ring, this.ring2, this.dustPoints, this.moon);
+    ringPivot.add(this.ring, this.ring2);
     ringPivot.name = "ringPivot";
     this.planetGroup.add(ringPivot);
 
     this.scene.add(this.planetGroup);
 
-    // static random starfield (three parallax layers)
+    // starfield: three static parallax layers
     this.starMat = new THREE.ShaderMaterial({
       vertexShader: starVert,
       fragmentShader: starFrag,
@@ -379,17 +232,11 @@ export class PortfolioStage {
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
-    const layers = this.mobile
-      ? [
-          { count: 520, z: -30, spread: 60, size: 1.0 },
-          { count: 220, z: -16, spread: 34, size: 1.45 },
-          { count: 70, z: -8, spread: 18, size: 2.0 },
-        ]
-      : [
-          { count: 900, z: -30, spread: 60, size: 1.0 },
-          { count: 400, z: -16, spread: 34, size: 1.5 },
-          { count: 120, z: -8, spread: 18, size: 2.1 },
-        ];
+    const layers = [
+      { count: 900, z: -30, spread: 60, size: 1.0 },
+      { count: 400, z: -16, spread: 34, size: 1.5 },
+      { count: 120, z: -8, spread: 18, size: 2.2 },
+    ];
     for (const l of layers) {
       const g = new THREE.BufferGeometry();
       const pos = new Float32Array(l.count * 3);
@@ -399,7 +246,7 @@ export class PortfolioStage {
         pos[i * 3] = (Math.random() - 0.5) * l.spread * 1.6;
         pos[i * 3 + 1] = (Math.random() - 0.5) * l.spread * 2.4;
         pos[i * 3 + 2] = l.z + (Math.random() - 0.5) * 4;
-        size[i] = l.size * (0.4 + Math.pow(Math.random(), 4) * 1.5);
+        size[i] = l.size * (0.4 + Math.pow(Math.random(), 4) * 1.6);
         phase[i] = Math.random() * Math.PI * 2;
       }
       g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -411,8 +258,8 @@ export class PortfolioStage {
       this.scene.add(pts);
     }
 
-    // shooting star pool (zero per-frame allocations)
-    for (let i = 0; i < 8; i++) {
+    // meteor pool (only fired by the double-click space easter egg)
+    for (let i = 0; i < 6; i++) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
       const mat = new THREE.LineBasicMaterial({ color: 0xeceee8, transparent: true, opacity: 0, depthWrite: false });
@@ -424,10 +271,10 @@ export class PortfolioStage {
         mat,
         active: false,
         age: 0,
-        life: 0.75,
+        life: 0.7,
         start: new THREE.Vector3(),
         vel: new THREE.Vector3(),
-        len: 1.8,
+        len: 1.6,
       });
     }
 
@@ -453,7 +300,6 @@ export class PortfolioStage {
   toggleWireframe() {
     this.wireframe = !this.wireframe;
     this.planetMat.wireframe = this.wireframe;
-    this.moonMat.wireframe = this.wireframe;
     this.ringMat.wireframe = this.wireframe;
     this.ring2Mat.wireframe = this.wireframe;
     this.atmoMesh.visible = !this.wireframe;
@@ -468,26 +314,18 @@ export class PortfolioStage {
   triggerMeteorShower() {
     this.spin += 0.9;
     this.pulse = 0.9;
-    for (let i = 0; i < 6; i++) {
-      this.spawnMeteor(-i * 0.14);
+    for (let i = 0; i < this.meteors.length; i++) {
+      const slot = this.meteors[i];
+      slot.active = true;
+      slot.age = -i * 0.13;
+      slot.life = 0.55 + Math.random() * 0.4;
+      slot.len = 1.4 + Math.random() * 1.4;
+      slot.start.set((Math.random() - 0.25) * 20, 3.5 + Math.random() * 7, -12 - Math.random() * 14);
+      const speed = 13 + Math.random() * 9;
+      const ang = -0.35 - Math.random() * 0.45;
+      slot.vel.set(-Math.cos(ang) * speed, Math.sin(ang) * speed, 0);
+      slot.line.visible = false;
     }
-  }
-
-  private spawnMeteor(initialAge = 0) {
-    const slot = this.meteors.find((m) => !m.active);
-    if (!slot) return;
-    slot.active = true;
-    slot.age = initialAge;
-    slot.life = 0.55 + Math.random() * 0.45;
-    slot.len = 1.4 + Math.random() * 1.4;
-    const z = -12 - Math.random() * 14;
-    const x = (Math.random() - 0.25) * 20;
-    const y = 3.5 + Math.random() * 7;
-    slot.start.set(x, y, z);
-    const speed = 13 + Math.random() * 9;
-    const ang = -0.35 - Math.random() * 0.45; // drifting down-left
-    slot.vel.set(-Math.cos(ang) * speed, Math.sin(ang) * speed, 0);
-    slot.line.visible = initialAge >= 0;
   }
 
   private onVisibility = () => {
@@ -505,9 +343,7 @@ export class PortfolioStage {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.mobile = w < 760;
-    const dpr = this.renderer.getPixelRatio();
-    this.starMat.uniforms.uDpr.value = dpr;
-    this.dustMat.uniforms.uDpr.value = dpr;
+    this.starMat.uniforms.uDpr.value = this.renderer.getPixelRatio();
   };
 
   private loop = () => {
@@ -521,62 +357,42 @@ export class PortfolioStage {
     const k = 1 - Math.exp(-dt * 6);
     this.pointer.lerp(this.pointerTarget, k);
 
-    // fast settle (~0.5s) so planet stops when you stop scrolling; fast scrolls add spin
+    // fast settle (~0.5s) so it stops when you stop; fast scrolls add a spin
     const prevProgress = this.progress;
     this.progress += (this.progressTarget - this.progress) * (1 - Math.exp(-dt * 9));
     this.spin += (this.progress - prevProgress) * 2.4;
     this.scrollSm += (this.scrollPx / (window.innerHeight || 1) - this.scrollSm) * (1 - Math.exp(-dt * 9));
     this.pulse *= Math.exp(-dt * 2.5);
 
-    // eclipse easter egg envelope
-    if (this.eclipseClock > 0) {
-      this.eclipseClock = Math.max(0, this.eclipseClock - dt);
-    }
+    if (this.eclipseClock > 0) this.eclipseClock = Math.max(0, this.eclipseClock - dt);
     const targetEclipse = this.eclipseClock > 1.2 ? 1 : this.eclipseClock / 1.2;
     this.eclipseLevel += (targetEclipse - this.eclipseLevel) * (1 - Math.exp(-dt * 3.2));
 
     const s = sampleChapter(this.progress);
 
-    // planet placement
+    // standalone planet placement
     const px = this.mobile ? s.planetX * 0.35 : s.planetX;
     const py = this.mobile ? s.planetY + 0.9 : s.planetY;
     const sc = this.mobile ? s.scale * 0.8 : s.scale;
     this.planetGroup.position.set(px + this.pointer.x * 0.12 * motion, py + this.pointer.y * 0.08 * motion, 0);
     this.planetGroup.scale.setScalar(sc);
-    this.planetGroup.rotation.y = t * 0.038 * motion + this.spin * motion + this.pointer.x * 0.24 * motion;
-    this.planetGroup.rotation.x = -this.pointer.y * 0.14 * motion;
+    this.planetGroup.rotation.y = t * 0.04 * motion + this.spin * motion + this.pointer.x * 0.25 * motion;
+    this.planetGroup.rotation.x = -this.pointer.y * 0.15 * motion;
 
     const pivot = this.planetGroup.getObjectByName("ringPivot")!;
-    pivot.rotation.z = s.tilt + this.pointer.x * 0.09 * motion;
-    pivot.rotation.x = 0.24 + this.pointer.y * 0.09 * motion;
-    this.ring.scale.setScalar(1 + this.pulse * 0.05);
-    this.ring2.scale.setScalar(1 + this.pulse * 0.08);
-    this.ringMat.opacity = (this.wireframe ? 0.55 : 0.28) + this.pulse * 0.35;
+    pivot.rotation.z = s.tilt + this.pointer.x * 0.1 * motion;
+    pivot.rotation.x = 0.25 + this.pointer.y * 0.1 * motion;
+    this.ring.scale.setScalar(1 + this.pulse * 0.06);
+    this.ring2.scale.setScalar(1 + this.pulse * 0.1);
+    this.ringMat.opacity = (this.wireframe ? 0.55 : 0.28) + this.pulse * 0.4;
     this.ring2Mat.opacity = s.ring2 * ((this.wireframe ? 0.45 : 0.22) + this.pulse * 0.3);
 
-    // slow orbital dust rotation
-    this.dustPoints.rotation.y = t * 0.025 * motion;
-    (this.dustMat.uniforms.uColor.value as THREE.Color).setRGB(...s.atmo);
-    this.dustMat.uniforms.uOpacity.value = 0.32 + this.pulse * 0.22;
-
-    // orbiting moon (glides toward eclipse line when eclipse is active)
-    const baseOrbit = t * 0.16 * motion + 0.9;
-    const eclipseOrbit = Math.PI * 0.52;
-    const moonAngle = baseOrbit + (eclipseOrbit - baseOrbit) * this.eclipseLevel;
-    const moonDist = 2.18 - this.eclipseLevel * 0.25;
-    this.moon.position.set(Math.cos(moonAngle) * moonDist, Math.sin(moonAngle * 0.7) * 0.12, Math.sin(moonAngle) * moonDist);
-    this.moon.rotation.y = t * 0.08 * motion;
-
-    // lighting & uniforms
     const sun = new THREE.Vector3(Math.cos(s.sunAngle), 0.35, Math.sin(s.sunAngle) * 0.6 + 0.5).normalize();
     this.planetMat.uniforms.uSun.value.copy(sun);
     this.atmoMat.uniforms.uSun.value.copy(sun);
-    this.moonMat.uniforms.uSun.value.copy(sun);
     (this.planetMat.uniforms.uSurface.value as THREE.Color).setRGB(...s.surface);
     (this.planetMat.uniforms.uAtmo.value as THREE.Color).setRGB(...s.atmo);
     (this.atmoMat.uniforms.uAtmo.value as THREE.Color).setRGB(...s.atmo);
-    (this.moonMat.uniforms.uAtmo.value as THREE.Color).setRGB(...s.atmo);
-    (this.nebulaMat.uniforms.uAtmo.value as THREE.Color).setRGB(...s.atmo);
     this.ringMat.color.setRGB(...s.atmo);
     this.ring2Mat.color.setRGB(...s.atmo);
     this.planetMat.uniforms.uTime.value = t * motion;
@@ -584,23 +400,17 @@ export class PortfolioStage {
     this.planetMat.uniforms.uEclipse.value = this.eclipseLevel;
     this.atmoMat.uniforms.uPulse.value = this.pulse * 0.6;
     this.atmoMat.uniforms.uEclipse.value = this.eclipseLevel;
-    this.nebulaMat.uniforms.uTime.value = t * motion;
 
     // star parallax from pointer and scroll depth
     for (const layer of this.starLayers) {
       const d = layer.userData.depth as number;
       const f = 8 / d;
-      layer.position.x = -this.pointer.x * f * 0.55 * motion;
-      layer.position.y = this.scrollSm * f * 1.15 * motion - this.pointer.y * f * 0.38 * motion;
+      layer.position.x = -this.pointer.x * f * 0.6 * motion;
+      layer.position.y = this.scrollSm * f * 1.2 * motion - this.pointer.y * f * 0.4 * motion;
     }
 
-    // occasional rare ambient shooting star + active meteors
+    // active easter-egg meteors
     if (motion > 0) {
-      this.nextMeteor -= dt;
-      if (this.nextMeteor <= 0) {
-        this.spawnMeteor();
-        this.nextMeteor = 11 + Math.random() * 10;
-      }
       for (const m of this.meteors) {
         if (!m.active) continue;
         m.age += dt;
@@ -624,16 +434,7 @@ export class PortfolioStage {
       }
     }
 
-    // gentle 3D orbital camera arc per chapter
-    const camScale = this.mobile ? 0.3 : 1;
-    this.camera.position.set(
-      s.camX * camScale + this.pointer.x * 0.08 * motion,
-      s.camY * camScale + this.pointer.y * 0.06 * motion,
-      s.camZ
-    );
-    this.lookTarget.set(s.camX * 0.18 * camScale, s.camY * 0.18 * camScale, 0);
-    this.camera.lookAt(this.lookTarget);
-
+    this.camera.position.z = s.camZ;
     this.renderer.render(this.scene, this.camera);
   };
 

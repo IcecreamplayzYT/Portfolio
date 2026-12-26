@@ -13,7 +13,6 @@ const IDS = [
   "idroid",
   "site-416",
   "animations",
-  "neodesigns",
   "about",
   "contact",
 ];

@@ -6,7 +6,7 @@ export function AboutSection() {
   return (
     <section id="about" data-chapter className="chapter rv" ref={ref}>
       <div className="chapter__inner">
-        <div className="idx">08</div>
+        <div className="idx">07</div>
         <h2 className="title">
           <span className="mask">
             <span>about</span>

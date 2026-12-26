@@ -9,7 +9,6 @@ import { AnimationsChapter } from "./sections/projects/AnimationsChapter";
 import { AntigravRpcChapter } from "./sections/projects/AntigravRpcChapter";
 import { AntiNukeChapter } from "./sections/projects/AntiNukeChapter";
 import { IdroidChapter } from "./sections/projects/IdroidChapter";
-import { NeoDesignsChapter } from "./sections/projects/NeoDesignsChapter";
 import { Site416Chapter } from "./sections/projects/Site416Chapter";
 import { StarlitChapter } from "./sections/projects/StarlitChapter";
 
@@ -30,7 +29,6 @@ export function App() {
         <IdroidChapter />
         <Site416Chapter />
         <AnimationsChapter />
-        <NeoDesignsChapter />
         <AboutSection />
         <ContactSection />
       </main>
