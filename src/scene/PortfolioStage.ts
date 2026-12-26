@@ -285,10 +285,12 @@ export class PortfolioStage {
     this.pointer.lerp(this.pointerTarget, k);
     this.pointerVel.copy(this.pointer).sub(prev);
     // fast settle (about half a second) so it stops when you stop; fast scrolls add a spin
-    const prev = this.progress;
+    const prevProgress = this.progress;
     this.progress += (this.progressTarget - this.progress) * (1 - Math.exp(-dt * 9));
-    this.spin += (this.progress - prev) * 2.4;
+    this.spin += (this.progress - prevProgress) * 2.4;
     this.scrollSm += (this.scrollPx / (window.innerHeight || 1) - this.scrollSm) * (1 - Math.exp(-dt * 9));
+
+    this.pulse *= Math.exp(-dt * 2.5);
 
     const s = sampleChapter(this.progress);
     const motion = this.reduced ? 0 : 1;
