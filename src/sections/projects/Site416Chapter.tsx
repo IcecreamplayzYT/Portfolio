@@ -2,10 +2,15 @@ import { useState } from "react";
 import { useReveal } from "../../hooks/useReveal";
 
 const DIVISIONS = [
+  "Code of Ethics",
+  "Code of Law",
+  "Keycard Clearances",
+  "Class-D Designation Registry",
+  "SSF Handbooks & Commands",
+  "Foreign Affairs Division",
   "Site Directorate",
-  "Public Affairs",
-  "Mobile Task Forces",
-  "OC Creation Guide",
+  "Public Teams & Roleplay Credits",
+  "Hitchhiker's Guide to OCs",
 ] as const;
 
 export function Site416Chapter() {
