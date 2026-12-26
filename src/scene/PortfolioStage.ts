@@ -134,6 +134,7 @@ export class PortfolioStage {
   private clock = new THREE.Clock();
   private raf = 0;
   private scrollSm = 0;
+  private spin = 0;
   private running = true;
   private reduced: boolean;
 
@@ -283,13 +284,11 @@ export class PortfolioStage {
     const prev = this.pointer.clone();
     this.pointer.lerp(this.pointerTarget, k);
     this.pointerVel.copy(this.pointer).sub(prev);
-    const dp = (this.progressTarget - this.progress) * (1 - Math.exp(-dt * 5));
-    const maxStep = dt * 1.6; // cap speed so long jumps glide instead of whipping
-    this.progress += Math.max(-maxStep, Math.min(maxStep, dp));
-    const vhNow = window.innerHeight || 1;
-    const sd = this.scrollPx / vhNow - this.scrollSm;
-    this.scrollSm += Math.max(-dt * 2.5, Math.min(dt * 2.5, sd * (1 - Math.exp(-dt * 6))));
-    this.pulse *= Math.exp(-dt * 2.5);
+    // fast settle (about half a second) so it stops when you stop; fast scrolls add a spin
+    const prev = this.progress;
+    this.progress += (this.progressTarget - this.progress) * (1 - Math.exp(-dt * 9));
+    this.spin += (this.progress - prev) * 2.4;
+    this.scrollSm += (this.scrollPx / (window.innerHeight || 1) - this.scrollSm) * (1 - Math.exp(-dt * 9));
 
     const s = sampleChapter(this.progress);
     const motion = this.reduced ? 0 : 1;
@@ -300,7 +299,7 @@ export class PortfolioStage {
     const sc = this.mobile ? s.scale * 0.8 : s.scale;
     this.planetGroup.position.set(px + this.pointer.x * 0.12 * motion, py + this.pointer.y * 0.08 * motion, 0);
     this.planetGroup.scale.setScalar(sc);
-    this.planetGroup.rotation.y = t * 0.04 * motion + this.pointer.x * 0.25 * motion;
+    this.planetGroup.rotation.y = t * 0.04 * motion + this.spin * motion + this.pointer.x * 0.25 * motion;
     this.planetGroup.rotation.x = -this.pointer.y * 0.15 * motion;
 
     const pivot = this.planetGroup.getObjectByName("ringPivot")!;

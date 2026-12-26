@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useReveal } from "../../hooks/useReveal";
 
 const STATES = ["coding", "thinking", "planning", "searching", "swarm", "running", "idle", "sleeping"] as const;
-const CMD = "curl -fsSL https://raw.githubusercontent.com/IcecreamplayzYT/antigravity-rpc/main/install.sh | bash";
+const CMD = "npm install -g https://github.com/IcecreamplayzYT/antigravity-rpc/releases/download/v1.5.3/antigrav-rpc-1.5.3.tgz && antigrav-rpc setup";
 
 const fmt = (sec: number) => {
   const h = String(Math.floor(sec / 3600)).padStart(2, "0");
@@ -75,7 +75,7 @@ export function AntigravRpcChapter() {
 
         <ul className="facts">
           <li>shows your live model, what you are doing, session time and weekly usage on your discord profile.</li>
-          <li>windows tray app (AntigravityRPC.exe), or install with a script on windows, macos and linux.</li>
+          <li>windows tray app (AntigravityRPC.exe), or install with npm (node 18+) on windows, macos and linux.</li>
           <li>v1.5.3 reads the real project folder name instead of "scratch".</li>
           <li>mit licensed. latest release v1.5.3.</li>
         </ul>
