@@ -1,117 +1,168 @@
 import { useEffect, useRef, useState } from "react";
 import { useReveal } from "../../hooks/useReveal";
 
+const TOOLS = ["Pen", "Select", "Line", "Rect", "Type", "Image", "Brush", "Eraser", "Fill", "Eyedropper"] as const;
+const R = 18;
+
+type P3 = [number, number, number];
+
+// loft a car-ish body from cross sections
+function sections(): P3[][] {
+  const out: P3[][] = [];
+  const N = 15;
+  for (let i = 0; i < N; i++) {
+    const x = (i / (N - 1)) * 2 - 1;
+    const a = 0.82 * Math.pow(Math.max(1 - Math.pow(Math.abs(x), 5), 0), 0.5) + 0.04;
+    const cabin = Math.exp(-Math.pow((x + 0.1) * 2.4, 2)) * 0.32;
+    const b = 0.3 * Math.pow(Math.max(1 - Math.pow(Math.abs(x), 4), 0), 0.6) + 0.05 + cabin;
+    const ring: P3[] = [];
+    for (let k = 0; k <= 18; k++) {
+      const th = (k / 18) * Math.PI;
+      ring.push([x * 2.1, 0.1 + b * Math.sin(th), a * Math.cos(th)]);
+    }
+    out.push(ring);
+  }
+  return out;
+}
+const BODY = sections();
+
 export function CoatroomChapter() {
   const sectionRef = useReveal<HTMLElement>();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const ctrlRef = useRef({ u: 0.34, v: 0.32 });
-  const [uv, setUv] = useState({ u: 0.34, v: 0.32 });
+  const uvRef = useRef<HTMLCanvasElement>(null);
+  const carRef = useRef<HTMLCanvasElement>(null);
+  const ctrl = useRef({ u: 0.3, v: 0.4 });
+  const [uv, setUv] = useState({ u: 0.3, v: 0.4 });
+  const [tool, setTool] = useState<(typeof TOOLS)[number]>("Pen");
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const draw = () => {
+    const uvc = uvRef.current;
+    const carc = carRef.current;
+    if (!uvc || !carc) return;
+    const uvx = uvc.getContext("2d");
+    const cx = carc.getContext("2d");
+    if (!uvx || !cx) return;
+    let raf = 0;
+    const size = (c: HTMLCanvasElement) => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      if (!w || !h) return;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      ctx.fillStyle = "#041b20";
-      ctx.fillRect(0, 0, w, h);
-
-      // UV rulers (top & left)
-      const r = 18;
-      ctx.fillStyle = "#052228";
-      ctx.fillRect(0, 0, w, r);
-      ctx.fillRect(0, 0, r, h);
-      ctx.strokeStyle = "rgba(47, 230, 206, 0.16)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, r + 0.5);
-      ctx.lineTo(w, r + 0.5);
-      ctx.moveTo(r + 0.5, 0);
-      ctx.lineTo(r + 0.5, h);
-      for (let x = r; x < w; x += 24) {
-        ctx.moveTo(x + 0.5, r - 5);
-        ctx.lineTo(x + 0.5, r);
+      const w = c.clientWidth;
+      const h = c.clientHeight;
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
       }
-      for (let y = r; y < h; y += 24) {
-        ctx.moveTo(r - 5, y + 0.5);
-        ctx.lineTo(r, y + 0.5);
-      }
-      ctx.stroke();
-
-      // center symmetry axis (u = 0.5)
-      const cw = w - r;
-      const ch = h - r;
-      const midX = r + cw * 0.5;
-      ctx.setLineDash([4, 5]);
-      ctx.strokeStyle = "rgba(47, 230, 206, 0.25)";
-      ctx.beginPath();
-      ctx.moveTo(midX + 0.5, r);
-      ctx.lineTo(midX + 0.5, h);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      const { u, v } = ctrlRef.current;
-      const toX = (nu: number) => r + nu * cw;
-      const toY = (nv: number) => r + nv * ch;
-
-      // primary cubic bezier (left) + mirrored (1 - u)
-      const drawCurve = (mirror: boolean) => {
-        const mu = (val: number) => (mirror ? 1 - val : val);
-        const x0 = toX(mu(0.12));
-        const y0 = toY(0.8);
-        const cx1 = toX(mu(u));
-        const cy1 = toY(v);
-        const cx2 = toX(mu(0.46));
-        const cy2 = toY(0.68 - v * 0.35);
-        const x1 = toX(mu(0.49));
-        const y1 = toY(0.2);
-
-        ctx.strokeStyle = mirror ? "rgba(47, 230, 206, 0.42)" : "#2fe6ce";
-        ctx.lineWidth = mirror ? 1.25 : 2;
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.bezierCurveTo(cx1, cy1, cx2, cy2, x1, y1);
-        ctx.stroke();
-
-        if (!mirror) {
-          ctx.strokeStyle = "rgba(230, 255, 251, 0.35)";
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x0, y0);
-          ctx.lineTo(cx1, cy1);
-          ctx.stroke();
-
-          ctx.fillStyle = "#e6fffb";
-          ctx.beginPath();
-          ctx.arc(cx1, cy1, 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      };
-
-      drawCurve(false);
-      drawCurve(true);
+      return { w, h, dpr };
+    };
+    const stripeAngle = (x: number) => {
+      const { u, v } = ctrl.current;
+      return Math.min(Math.max(v * 1.4 + (u - 0.25) * Math.sin(x * Math.PI * 1.2) * 1.5, 0.1), 1.45);
     };
 
-    draw();
-    const ro = new ResizeObserver(draw);
-    ro.observe(canvas);
-    return () => ro.disconnect();
-  }, [uv]);
+    const drawUV = () => {
+      const { w, h, dpr } = size(uvc);
+      uvx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      uvx.fillStyle = "#041b20";
+      uvx.fillRect(0, 0, w, h);
+      uvx.fillStyle = "#052228";
+      uvx.fillRect(0, 0, w, R);
+      uvx.fillRect(0, 0, R, h);
+      uvx.strokeStyle = "rgba(47,230,206,0.12)";
+      uvx.beginPath();
+      for (let x = R; x < w; x += 24) { uvx.moveTo(x + 0.5, R); uvx.lineTo(x + 0.5, h); }
+      for (let y = R; y < h; y += 24) { uvx.moveTo(R, y + 0.5); uvx.lineTo(w, y + 0.5); }
+      uvx.stroke();
+      const cw = w - R, ch = h - R;
+      uvx.setLineDash([4, 5]);
+      uvx.strokeStyle = "rgba(47,230,206,0.3)";
+      uvx.beginPath();
+      uvx.moveTo(R + cw / 2 + 0.5, R);
+      uvx.lineTo(R + cw / 2 + 0.5, h);
+      uvx.stroke();
+      uvx.setLineDash([]);
+      const { u, v } = ctrl.current;
+      const X = (n: number) => R + n * cw;
+      const Y = (n: number) => R + n * ch;
+      for (const m of [false, true]) {
+        const mu = (n: number) => (m ? 1 - n : n);
+        uvx.strokeStyle = m ? "rgba(47,230,206,0.45)" : "#2fe6ce";
+        uvx.lineWidth = m ? 1.25 : 2;
+        uvx.beginPath();
+        uvx.moveTo(X(mu(0.12)), Y(0.8));
+        uvx.bezierCurveTo(X(mu(u)), Y(v), X(mu(0.46)), Y(0.68 - v * 0.35), X(mu(0.49)), Y(0.2));
+        uvx.stroke();
+        if (!m) {
+          uvx.strokeStyle = "rgba(230,255,251,0.35)";
+          uvx.lineWidth = 1;
+          uvx.beginPath();
+          uvx.moveTo(X(0.12), Y(0.8));
+          uvx.lineTo(X(u), Y(v));
+          uvx.stroke();
+          uvx.fillStyle = "#e6fffb";
+          uvx.beginPath();
+          uvx.arc(X(u), Y(v), 4, 0, Math.PI * 2);
+          uvx.fill();
+        }
+      }
+    };
+
+    const drawCar = (t: number) => {
+      const { w, h, dpr } = size(carc);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx.fillStyle = "#06151a";
+      cx.fillRect(0, 0, w, h);
+      const yaw = -0.7 + Math.sin(t * 0.0004) * 0.5;
+      const pitch = 0.32;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const f = Math.min(w, h * 1.9) * 0.34;
+      const proj = (p: P3): [number, number] => {
+        const x1 = p[0] * cy - p[2] * sy;
+        const z1 = p[0] * sy + p[2] * cy;
+        const y2 = p[1] * cp - z1 * sp;
+        const z2 = p[1] * sp + z1 * cp + 5.2;
+        const k = 5.2 / z2;
+        return [w / 2 + x1 * f * k, h * 0.6 - y2 * f * k];
+      };
+      cx.lineWidth = 1;
+      cx.strokeStyle = "rgba(47,230,206,0.22)";
+      for (const ring of BODY) {
+        cx.beginPath();
+        ring.forEach((p, i) => { const [a, b] = proj(p); i ? cx.lineTo(a, b) : cx.moveTo(a, b); });
+        cx.stroke();
+      }
+      for (let k = 0; k <= 18; k += 3) {
+        cx.beginPath();
+        BODY.forEach((ring, i) => { const [a, b] = proj(ring[k]); i ? cx.lineTo(a, b) : cx.moveTo(a, b); });
+        cx.stroke();
+      }
+      // livery stripe follows the UV curve, mirrored on both sides
+      cx.strokeStyle = "#2fe6ce";
+      cx.lineWidth = 2.5;
+      for (const side of [1, -1]) {
+        cx.beginPath();
+        BODY.forEach((ring, i) => {
+          const x = (i / (BODY.length - 1)) * 2 - 1;
+          const k = Math.round((stripeAngle(x) / Math.PI) * 18);
+          const p = ring[Math.min(18, Math.max(0, side === 1 ? k : 18 - k))];
+          const [a, b] = proj(p);
+          i ? cx.lineTo(a, b) : cx.moveTo(a, b);
+        });
+        cx.stroke();
+      }
+    };
+
+    const loop = (t: number) => {
+      drawUV();
+      drawCar(t);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const u = Math.min(Math.max((e.clientX - rect.left - 18) / Math.max(rect.width - 18, 1), 0.05), 0.48);
-    const v = Math.min(Math.max((e.clientY - rect.top - 18) / Math.max(rect.height - 18, 1), 0.08), 0.92);
-    ctrlRef.current = { u, v };
+    const r = e.currentTarget.getBoundingClientRect();
+    const u = Math.min(Math.max((e.clientX - r.left - R) / Math.max(r.width - R, 1), 0.05), 0.48);
+    const v = Math.min(Math.max((e.clientY - r.top - R) / Math.max(r.height - R, 1), 0.08), 0.92);
+    ctrl.current = { u, v };
     setUv({ u, v });
   };
 
@@ -120,26 +171,31 @@ export function CoatroomChapter() {
       <div className="chapter__inner">
         <div className="idx">01</div>
         <h2 className="title">
-          <span className="mask">
-            <span>Coatroom</span>
-          </span>
+          <span className="mask"><span>Coatroom</span></span>
         </h2>
         <p className="sub">native windows 3d &amp; 2d 4k automotive livery studio.</p>
 
         <div className="piece cr" data-interactive>
           <div className="cr__bar">
             <span className="cr__logo">Cr</span>
-            <span className="mono">uv mirror</span>
-            <span className="mono">
-              {uv.u.toFixed(2)}, {uv.v.toFixed(2)}
-            </span>
+            <span className="mono">move over the uv canvas</span>
+            <span className="mono">{uv.u.toFixed(2)}, {uv.v.toFixed(2)}</span>
           </div>
-          <canvas
-            ref={canvasRef}
-            className="cr__canvas"
-            onPointerMove={onMove}
-            aria-label="Interactive Coatroom UV Bezier mirror canvas"
-          />
+          <div className="cr__tools">
+            {TOOLS.map((t) => (
+              <button key={t} type="button" className={tool === t ? "on" : undefined} onClick={() => setTool(t)}>{t}</button>
+            ))}
+          </div>
+          <div className="cr__split">
+            <div>
+              <span className="cr__tag mono">3d viewport</span>
+              <canvas ref={carRef} className="cr__car" aria-label="Rotating wireframe body with livery stripe" />
+            </div>
+            <div>
+              <span className="cr__tag mono">uv canvas, mirrored</span>
+              <canvas ref={uvRef} className="cr__uv" onPointerMove={onMove} aria-label="Interactive UV bezier canvas" />
+            </div>
+          </div>
         </div>
 
         <ul className="facts">
@@ -152,12 +208,7 @@ export function CoatroomChapter() {
         </ul>
 
         <div className="links">
-          <a
-            className="ln"
-            href="https://github.com/IcecreamplayzYT/Coatroom"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="ln" href="https://github.com/IcecreamplayzYT/Coatroom" target="_blank" rel="noopener noreferrer">
             github <span>→</span>
           </a>
         </div>

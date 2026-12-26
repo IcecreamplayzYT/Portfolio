@@ -43,7 +43,7 @@ export function AntigravRpcChapter() {
           <div className="rpc__card">
             <div className="rpc__head">playing antigravity</div>
             <div className="rpc__row">
-              <div className="rpc__art" aria-hidden="true" />
+              <img className="rpc__sprite" key={state} src={`${import.meta.env.BASE_URL}sprites/gemini_${state === "running" ? "terminal" : state}.gif`} alt={state} width={96} height={96} />
               <div className="rpc__meta">
                 <b>Antigravity</b>
                 <span className="rpc__state">{state}</span>

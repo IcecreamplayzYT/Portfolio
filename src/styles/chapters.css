@@ -288,3 +288,47 @@
   .neo__row .mono { overflow-wrap: anywhere; }
 }
 .facts{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;gap:.4rem;opacity:.8;font-size:.95rem}
+
+/* coatroom studio */
+.cr__tools { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 14px; border-bottom: 1px solid rgba(47,230,206,0.12); font-family: var(--f-mono); font-size: 11px; }
+.cr__tools button { color: #5c8a90; padding: 2px 0; }
+.cr__tools button:hover { color: #bff5ee; }
+.cr__tools button.on { color: #2fe6ce; }
+.cr__split { display: grid; grid-template-columns: 1.2fr 1fr; }
+.cr__split > div { position: relative; }
+.cr__split > div + div { border-left: 1px solid rgba(47,230,206,0.12); }
+.cr__tag { position: absolute; z-index: 1; left: 24px; top: 6px; font-size: 10px; color: #5c8a90; pointer-events: none; }
+.cr__split > div:first-child .cr__tag { left: 10px; }
+.cr__car, .cr__uv { display: block; width: 100%; height: 280px; }
+.cr__uv { cursor: crosshair; touch-action: none; }
+@media (max-width: 640px) { .cr__split { grid-template-columns: 1fr; } .cr__split > div + div { border-left: 0; border-top: 1px solid rgba(47,230,206,0.12); } .cr__car, .cr__uv { height: 220px; } }
+
+/* rpc sprite */
+.rpc__sprite { width: 96px; height: 96px; border-radius: 10px; image-rendering: pixelated; background: #1e1f22; flex: none; }
+
+/* anti nuke dot field */
+.anb { padding: 0; }
+.anb__field { display: block; width: 100%; height: 320px; cursor: crosshair; touch-action: none; }
+.anb__lbl { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: 11px; color: var(--ink-3); border-top: 1px solid var(--line-2); }
+
+/* neodesigns admin */
+.nx { display: grid; grid-template-columns: 150px 1fr; background: #000; border: 1px solid #1f1f1f; min-height: 300px; font-family: "IBM Plex Sans", system-ui, sans-serif; overflow: hidden; }
+.nx__side { display: flex; flex-direction: column; padding: 10px 8px; gap: 2px; border-right: 1px solid #1f1f1f; background: #050505; }
+.nx__side button { text-align: left; padding: 7px 10px; font-size: 13px; color: #888; border-radius: 6px; transition: background .2s, color .2s; }
+.nx__side button:hover { background: #111; color: #ededed; }
+.nx__side button.on { background: #1a1a1a; color: #fff; }
+.nx__main { position: relative; background: #0a0a0a; min-width: 0; }
+.nx__head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid #1f1f1f; }
+.nx__head h3 { font-size: 16px; font-weight: 500; color: #fff; text-transform: capitalize; margin: 0; }
+.nx__head .mono { font-size: 11px; color: #666; }
+.nx__btn { border: 1px solid #262626; background: #0a0a0a; color: #ededed; font-size: 12px; padding: 6px 12px; border-radius: 6px; transition: border-color .2s; }
+.nx__btn:hover { border-color: #3a3a3a; }
+.nx__rows > div { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid #1f1f1f; animation: nxIn .35s both; }
+.nx__rows > div:hover { background: #0f0f0f; }
+.nx__rows i { display: block; height: 8px; border-radius: 4px; background: #1c1c1c; }
+@keyframes nxIn { from { opacity: 0; transform: translateY(4px); } }
+.nx__scrim { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.6); backdrop-filter: blur(8px); animation: nxIn .25s both; }
+.nx__modal { width: min(300px, 86%); padding: 18px; background: rgba(18,18,21,.9); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; }
+.nx__modal h4 { margin: 0 0 6px; font-weight: 500; color: #fff; font-size: 14px; }
+.nx__modal p { margin: 0 0 14px; font-size: 12px; color: rgba(255,255,255,.5); line-height: 1.5; }
+@media (max-width: 560px) { .nx { grid-template-columns: 1fr; } .nx__side { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #1f1f1f; } }
