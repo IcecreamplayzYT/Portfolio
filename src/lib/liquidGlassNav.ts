@@ -76,7 +76,7 @@ function renderBottomLipMap(width: number, height: number, lipHeight: number): s
     // Specular glass catchlight right on the curved bottom edge
     const crisp = Math.max(0, 1 - distFromBottomPx / rimWidthPx);
     const glow = Math.max(0, 1 - distFromBottomPx / (rimWidthPx * 4.5));
-    const rim = Math.min(1, 0.34 * (crisp * crisp + 0.28 * glow * glow));
+    const rim = Math.min(1, 0.24 * (crisp * crisp + 0.25 * glow * glow));
     const blue = Math.min(255, NEUTRAL + Math.round(rim * 127));
 
     for (let i = 0; i < w; i++) {
@@ -144,10 +144,11 @@ export function attachLiquidGlassNav(target: HTMLElement): () => void {
   });
   filter.appendChild(feImage);
 
-  // Subtle frost pass before displacement so scrolled text reads as thick optical glass
+  // Smooth optical frost before displacement so headings behind nav links stay soft while bottom lip refracts
   const feBlur = el("feGaussianBlur", {
     in: "SourceGraphic",
-    stdDeviation: "0.0012 0.018",
+    stdDeviation: "0.004 0.09",
+    edgeMode: "duplicate",
     result: "frosted",
   });
   filter.appendChild(feBlur);
@@ -194,14 +195,14 @@ export function attachLiquidGlassNav(target: HTMLElement): () => void {
 
   const applyFilter = (w: number, h: number) => {
     if (destroyed) return;
-    // Keep blur subtle in CSS px (~2.4px) converted to objectBoundingBox fractions
-    const blurPx = 2.4;
+    // Match the smooth frosted blur (~6.5px) of the previous navbar while keeping bottom-lip refraction crisp
+    const blurPx = 6.5;
     feBlur.setAttribute("stdDeviation", `${(blurPx / w).toFixed(5)} ${(blurPx / h).toFixed(5)}`);
 
     // Blink scales feDisplacementMap (objectBoundingBox) by element width on both axes
-    const refractionPx = 22;
+    const refractionPx = 20;
     const baseScale = (2 * refractionPx) / w;
-    const chroma = 0.14;
+    const chroma = 0.12;
     const scales = [baseScale, baseScale * (1 + chroma * 0.5), baseScale * (1 + chroma)];
     displaceNodes.forEach((n, i) => n.setAttribute("scale", scales[i].toFixed(5)));
 
