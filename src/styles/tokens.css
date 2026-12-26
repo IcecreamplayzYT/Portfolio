@@ -1,0 +1,18 @@
+:root {
+  --bg: #07080a;
+  --bg-2: #0d0f12;
+  --line: #1e2127;
+  --line-2: #2a2e37;
+  --ink: #f0eee9;
+  --ink-2: #8b909a;
+  --ink-3: #4b505a;
+  --accent: #c8d2de;
+
+  --f-display: "Space Grotesk", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, sans-serif;
+  --f-serif: "Newsreader", Georgia, serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(20px, 6vw, 96px);
+}

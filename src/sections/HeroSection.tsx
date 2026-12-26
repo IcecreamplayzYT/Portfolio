@@ -1,0 +1,29 @@
+import { useEffect, useRef } from "react";
+
+export function HeroSection() {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => ref.current?.classList.add("in"));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  return (
+    <section id="intro" data-chapter className="chapter hero rv" ref={ref}>
+      <div className="chapter__inner">
+        <h1 className="hero__name">
+          <span className="mask">
+            <span>realice</span>
+          </span>
+        </h1>
+        <p className="hero__line">
+          uk developer. i build native tools, systems bridges, web apps and bots.
+        </p>
+      </div>
+      <div className="hero__cue" aria-hidden="true">
+        <i />
+        <span>scroll</span>
+      </div>
+    </section>
+  );
+}

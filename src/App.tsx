@@ -1,31 +1,37 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+import { StageCanvas } from "./components/StageCanvas";
+import { TimelineRail } from "./components/TimelineRail";
+import { TopNav } from "./components/TopNav";
+import { useScrollTimeline } from "./hooks/useScrollTimeline";
+import { AboutSection } from "./sections/AboutSection";
+import { ContactSection } from "./sections/ContactSection";
+import { HeroSection } from "./sections/HeroSection";
+import { AntigravRpcChapter } from "./sections/projects/AntigravRpcChapter";
+import { AntiNukeChapter } from "./sections/projects/AntiNukeChapter";
+import { CoatroomChapter } from "./sections/projects/CoatroomChapter";
+import { IdroidChapter } from "./sections/projects/IdroidChapter";
+import { NeoDesignsChapter } from "./sections/projects/NeoDesignsChapter";
+import { Site416Chapter } from "./sections/projects/Site416Chapter";
 
-const queryClient = new QueryClient();
+export function App() {
+  const { progressRef, active, fill } = useScrollTimeline();
 
-// IMPORTANT: Replace 'Portfolio' with your exact GitHub repository name, case-sensitive!
-const REPO_BASENAME = "/Portfolio/";
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      {/* Add the basename prop to BrowserRouter */}
-      <BrowserRouter basename={REPO_BASENAME}>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
-
-export default App;
+  return (
+    <>
+      <StageCanvas progressRef={progressRef} />
+      <div className="grain" aria-hidden="true" />
+      <TopNav />
+      <TimelineRail active={active} fill={fill} />
+      <main>
+        <HeroSection />
+        <CoatroomChapter />
+        <AntigravRpcChapter />
+        <IdroidChapter />
+        <NeoDesignsChapter />
+        <Site416Chapter />
+        <AntiNukeChapter />
+        <AboutSection />
+        <ContactSection />
+      </main>
+    </>
+  );
+}
