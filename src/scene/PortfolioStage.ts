@@ -170,7 +170,7 @@ export class PortfolioStage {
   private progressTarget = 0;
   private scrollPx = 0;
   private wireframe = false;
-  private eclipseClock = 0;
+  private eclipsed = false;
   private eclipseLevel = 0;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -324,10 +324,16 @@ export class PortfolioStage {
     if (this.wireframe) this.spinVel += 5.5;
   }
 
-  // Goofy eclipse: shuts off the sun + wobbling plate-spin ring
+  // Goofy eclipse: shuts off the sun + wobbling plate-spin ring until "sun" is typed
   triggerEclipse() {
-    this.eclipseClock = 7.6;
+    this.eclipsed = true;
     this.pulse = 0.85;
+  }
+
+  restoreSun() {
+    if (!this.eclipsed) return;
+    this.eclipsed = false;
+    this.pulse = 1.1;
   }
 
   // Goofy chaotic meteor burst going every random direction + bouncy hyper-spin
@@ -389,8 +395,7 @@ export class PortfolioStage {
     this.boingPhase += dt * 15;
     this.boing *= Math.exp(-dt * 2.8);
 
-    if (this.eclipseClock > 0) this.eclipseClock = Math.max(0, this.eclipseClock - dt);
-    const targetEclipse = this.eclipseClock > 1.2 ? 1 : this.eclipseClock / 1.2;
+    const targetEclipse = this.eclipsed ? 1 : 0;
     this.eclipseLevel += (targetEclipse - this.eclipseLevel) * (1 - Math.exp(-dt * 3.2));
 
     const s = sampleChapter(this.progress);

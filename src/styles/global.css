@@ -98,9 +98,9 @@ main {
   left: 0;
   right: 0;
   z-index: 10;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   padding: 18px var(--gutter);
   font-size: 13px;
   color: var(--ink-2);
@@ -125,6 +125,7 @@ main {
     0 12px 32px -16px rgba(0, 0, 0, 0.9);
 }
 .nav__mark {
+  justify-self: start;
   font-family: var(--f-display);
   font-size: 16px;
   font-weight: 600;
@@ -133,6 +134,7 @@ main {
   user-select: none;
 }
 .nav__links {
+  justify-self: center;
   display: flex;
   gap: 28px;
 }
@@ -144,8 +146,10 @@ main {
   color: var(--ink);
 }
 .nav__time {
+  justify-self: end;
   font-size: 12px;
   color: var(--ink-2);
+  white-space: nowrap;
   cursor: default;
   user-select: none;
 }
@@ -467,6 +471,7 @@ main {
 
 /* ---------- responsive ---------- */
 @media (max-width: 760px) {
+  .nav { grid-template-columns: auto 1fr; }
   .nav__links { display: none; }
   .rail { display: none; }
   .progress { display: block; }

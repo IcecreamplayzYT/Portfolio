@@ -3,6 +3,11 @@ import { useLondonTime } from "../hooks/useLondonTime";
 import { attachLiquidGlassNav } from "../lib/liquidGlassNav";
 import { dispatchStageEvent } from "../scene/stageEvents";
 
+type Props = {
+  name: string;
+  onToggleFake: () => void;
+};
+
 const fmtElapsed = (sec: number) => {
   const h = String(Math.floor(sec / 3600)).padStart(2, "0");
   const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
@@ -10,13 +15,12 @@ const fmtElapsed = (sec: number) => {
   return `${h}:${m}:${s}`;
 };
 
-export function TopNav() {
+export function TopNav({ name, onToggleFake }: Props) {
   const time = useLondonTime();
   const glassRef = useRef<HTMLDivElement>(null);
 
-  // Easter egg #2: click "realice" 5x -> fakeice + goofy wobbly wireframe space
+  // Easter egg #2: click "realice" 5x -> site-wide fakeice + goofy wobbly wireframe space
   const markClicks = useRef<number[]>([]);
-  const [fakeMode, setFakeMode] = useState(false);
 
   // Easter egg #4: click london clock 3x -> live "wasted HH:MM:SS here" counter
   const clockClicks = useRef<number[]>([]);
@@ -45,7 +49,7 @@ export function TopNav() {
     }
     if (markClicks.current.length >= 5) {
       markClicks.current = [];
-      setFakeMode((f) => !f);
+      onToggleFake();
       dispatchStageEvent("wireframe");
     }
   };
@@ -63,7 +67,7 @@ export function TopNav() {
     <header className="nav">
       <div ref={glassRef} className="nav__glass" aria-hidden="true" />
       <a href="#intro" className="nav__mark" onClick={onMarkClick}>
-        {fakeMode ? "fakeice" : "realice"}
+        {name}
       </a>
       <nav className="nav__links" aria-label="Primary">
         <a href="#antigrav-rpc">work</a>

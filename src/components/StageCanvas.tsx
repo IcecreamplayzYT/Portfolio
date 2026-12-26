@@ -5,12 +5,12 @@ import { onStageEvent } from "../scene/stageEvents";
 type Props = { progressRef: React.MutableRefObject<number> };
 
 const ECLIPSE_WORD = "eclipse";
+const SUN_WORD = "sun";
 
 export function StageCanvas({ progressRef }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const failed = useRef(false);
-  const [eclipseNote, setEclipseNote] = useState(false);
-  const noteTimer = useRef<number | null>(null);
+  const [eclipsed, setEclipsed] = useState(false);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -24,11 +24,14 @@ export function StageCanvas({ progressRef }: Props) {
       return;
     }
 
-    const triggerEclipseWithNote = () => {
+    const startEclipse = () => {
       stage.triggerEclipse();
-      setEclipseNote(true);
-      if (noteTimer.current) window.clearTimeout(noteTimer.current);
-      noteTimer.current = window.setTimeout(() => setEclipseNote(false), 7600);
+      setEclipsed(true);
+    };
+
+    const stopEclipse = () => {
+      stage.restoreSun();
+      setEclipsed(false);
     };
 
     const onMove = (e: PointerEvent) => {
@@ -48,21 +51,25 @@ export function StageCanvas({ progressRef }: Props) {
       stage.triggerMeteorShower();
     };
 
-    // Easter egg #1: type "eclipse" anywhere -> shuts off the sun + goofy wobbling ring + deadpan caption
+    // Easter egg #1: type "eclipse" to shut off the sun; type "sun" to bring it back
     let typed = "";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       typed = (typed + e.key.toLowerCase()).slice(-ECLIPSE_WORD.length);
-      if (typed === ECLIPSE_WORD) {
+      if (typed.endsWith(ECLIPSE_WORD)) {
         typed = "";
-        triggerEclipseWithNote();
+        startEclipse();
+      } else if (typed.endsWith(SUN_WORD)) {
+        typed = "";
+        stopEclipse();
       }
     };
 
     const offEvents = onStageEvent((name) => {
-      if (name === "eclipse") triggerEclipseWithNote();
+      if (name === "eclipse") startEclipse();
+      else if (name === "sun") stopEclipse();
       else if (name === "wireframe") stage.toggleWireframe();
       else if (name === "meteor") stage.triggerMeteorShower();
       else if (name === "declassify") stage.triggerBoing();
@@ -81,7 +88,6 @@ export function StageCanvas({ progressRef }: Props) {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       cancelAnimationFrame(raf);
-      if (noteTimer.current) window.clearTimeout(noteTimer.current);
       offEvents();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
@@ -94,7 +100,7 @@ export function StageCanvas({ progressRef }: Props) {
   return (
     <>
       <canvas ref={ref} className="stage" aria-hidden="true" />
-      {eclipseNote && (
+      {eclipsed && (
         <div className="egg-note mono" role="status" aria-live="polite">
           who turned off the sun
         </div>

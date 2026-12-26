@@ -1,4 +1,4 @@
-export type StageEventName = "eclipse" | "wireframe" | "meteor" | "declassify";
+export type StageEventName = "eclipse" | "sun" | "wireframe" | "meteor" | "declassify";
 
 const EVENT_TYPE = "portfolio:stage";
 

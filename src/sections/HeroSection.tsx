@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 
-export function HeroSection() {
+type Props = { name: string };
+
+export function HeroSection({ name }: Props) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -13,7 +15,7 @@ export function HeroSection() {
       <div className="chapter__inner">
         <h1 className="hero__name">
           <span className="mask">
-            <span>realice</span>
+            <span>{name}</span>
           </span>
         </h1>
         <p className="hero__line">

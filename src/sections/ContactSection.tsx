@@ -2,7 +2,9 @@ import { useRef, useState } from "react";
 import { EMAIL, SOCIALS } from "../data/portfolio";
 import { useReveal } from "../hooks/useReveal";
 
-export function ContactSection() {
+type Props = { name: string };
+
+export function ContactSection({ name }: Props) {
   const ref = useReveal<HTMLElement>();
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -58,7 +60,7 @@ export function ContactSection() {
       </section>
 
       <footer className="foot mono">
-        <span>realice</span>
+        <span>{name}</span>
         <span>uk</span>
       </footer>
     </>
