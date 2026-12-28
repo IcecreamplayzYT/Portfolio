@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { useReveal } from "../../hooks/useReveal";
 
-// Exact activity states and Discord card labels from byrealice/antigravity-rpc (src/types.ts & src/state.ts)
+// Exact activity states, labels, and models from byrealice/antigravity-rpc (src/state.ts & docs/index.html)
 const STATES = [
-  { id: "coding", label: "Cookin Code" },
-  { id: "thinking", label: "Brainstorming" },
-  { id: "planning", label: "Scheming" },
-  { id: "searching", label: "Digging Around" },
-  { id: "swarm", label: "Swarm Mode" },
-  { id: "terminal", label: "Terminal Wizardry" },
-  { id: "idle", label: "Chillin" },
-  { id: "sleeping", label: "Catching Zzzs" },
+  { id: "coding", label: "Cookin Code", model: "Gemini 4 Neon" },
+  { id: "thinking", label: "Brainstorming", model: "Gemini 4 Carbon" },
+  { id: "planning", label: "Scheming", model: "Claude Opus 5.5" },
+  { id: "searching", label: "Digging Around", model: "Gemini 4 Hydrogen" },
+  { id: "swarm", label: "Swarm Mode", model: "Gemini 4 Hydrogen" },
+  { id: "terminal", label: "Terminal Wizardry", model: "Gemini 4 Carbon" },
+  { id: "idle", label: "Chillin", model: "Gemini 4 Hydrogen" },
+  { id: "sleeping", label: "Catching Zzzs", model: "Gemini 4 Hydrogen" },
 ] as const;
 
 type StateId = (typeof STATES)[number]["id"];
@@ -32,6 +32,7 @@ const pickOther = (current: StateId): StateId => {
 export function AntigravRpcChapter() {
   const sectionRef = useReveal<HTMLElement>();
   const [state, setState] = useState<StateId>("coding");
+  const [showProject, setShowProject] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [copied, setCopied] = useState(false);
 
@@ -42,12 +43,20 @@ export function AntigravRpcChapter() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Automatically switch to a random different state every 8s; resets whenever state changes manually.
+  // Rotate to "Working on antigrav-rpc" halfway through active states, then pick a random state at 8s.
   useEffect(() => {
-    const id = window.setTimeout(() => {
+    setShowProject(false);
+    const projectTimer =
+      state === "sleeping" || state === "idle"
+        ? null
+        : window.setTimeout(() => setShowProject(true), 4000);
+    const nextTimer = window.setTimeout(() => {
       setState((prev) => pickOther(prev));
     }, 8000);
-    return () => window.clearTimeout(id);
+    return () => {
+      if (projectTimer) window.clearTimeout(projectTimer);
+      window.clearTimeout(nextTimer);
+    };
   }, [state]);
 
   const copyCmd = () => {
@@ -55,6 +64,8 @@ export function AntigravRpcChapter() {
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   };
+
+  const detailLine = showProject ? "Working on antigrav-rpc" : active.label;
 
   return (
     <section id="antigrav-rpc" data-chapter className="chapter ch-rpc rv" ref={sectionRef}>
@@ -76,17 +87,25 @@ export function AntigravRpcChapter() {
                 key={active.id}
                 src={`${import.meta.env.BASE_URL}sprites/gemini_${active.id}.gif`}
                 alt={active.label}
-                title={`${active.label} · Gemini`}
-                width={96}
-                height={96}
+                title={`${active.label} · ${active.model}`}
+                width={86}
+                height={86}
               />
               <div className="rpc__meta">
                 <b>Antigravity</b>
-                <div className="rpc__state">{active.label}</div>
-                <div className="rpc__model">Gemini</div>
-                <div className="t mono">{fmt(elapsed)} elapsed</div>
+                <div className="rpc__state">{detailLine}</div>
+                <div className="rpc__model">{active.model}</div>
+                <div className="rpc__time mono">{fmt(elapsed)} elapsed</div>
               </div>
             </div>
+            <a
+              className="rpc__btn"
+              href="https://byrealice.github.io/antigravity-rpc/#install"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Install antigrav-rpc
+            </a>
           </div>
 
           <div className="rpc__tabs" role="tablist" aria-label="Presence state">
