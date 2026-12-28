@@ -22,8 +22,8 @@ export const CHAPTERS: ChapterState[] = [
   { planetX: 1.35, planetY: 0, scale: 1, camZ: 6, tilt: 0.42, sunAngle: 2.4, atmo: hex(0xc8d2de), surface: hex(0x9aa4b2), ring2: 0 },
   // 01 antigrav-rpc
   { planetX: 1.55, planetY: 0.15, scale: 1.0, camZ: 5.8, tilt: 0.2, sunAngle: 2.9, atmo: hex(0x38bdf8), surface: hex(0x3a5a78), ring2: 0 },
-  // 02 starlit (standby / offline)
-  { planetX: 1.48, planetY: -0.06, scale: 0.94, camZ: 6.3, tilt: 0.54, sunAngle: 1.85, atmo: hex(0x8e99ab), surface: hex(0x474f5c), ring2: 0 },
+  // 02 starlit
+  { planetX: 1.5, planetY: -0.05, scale: 0.98, camZ: 6.1, tilt: 0.5, sunAngle: 2.0, atmo: hex(0x6ea6ff), surface: hex(0x3a4f73), ring2: 0 },
   // 03 anti nuke bot
   { planetX: 1.55, planetY: 0, scale: 1.08, camZ: 5.5, tilt: 0.75, sunAngle: 2.6, atmo: hex(0xb8c4d4), surface: hex(0x5d6675), ring2: 1 },
   // 04 idroid
