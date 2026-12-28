@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useReveal } from "../../hooks/useReveal";
 
 const STATES = ["coding", "thinking", "planning", "searching", "swarm", "running", "idle", "sleeping"] as const;
-const CMD = "npm install -g https://github.com/IcecreamplayzYT/antigravity-rpc/releases/download/v1.5.3/antigrav-rpc-1.5.3.tgz && antigrav-rpc setup";
+const CMD = "npm install -g https://github.com/byrealice/antigravity-rpc/releases/download/v1.5.3/antigrav-rpc-1.5.3.tgz && antigrav-rpc setup";
 
 const fmt = (sec: number) => {
   const h = String(Math.floor(sec / 3600)).padStart(2, "0");
@@ -101,7 +101,7 @@ export function AntigravRpcChapter() {
         <div className="links">
           <a
             className="ln"
-            href="https://icecreamplayzyt.github.io/antigravity-rpc/"
+            href="https://byrealice.github.io/antigravity-rpc/"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -109,7 +109,7 @@ export function AntigravRpcChapter() {
           </a>
           <a
             className="ln"
-            href="https://github.com/IcecreamplayzYT/antigravity-rpc"
+            href="https://github.com/byrealice/antigravity-rpc"
             target="_blank"
             rel="noopener noreferrer"
           >

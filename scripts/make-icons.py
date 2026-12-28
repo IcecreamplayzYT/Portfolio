@@ -119,7 +119,7 @@ d = ImageDraw.Draw(og)
 d.text((88, 178), "realice", font=fb, fill=(240, 238, 233, 255))
 d.text((92, 326), "uk developer & r6 animator.", font=fs, fill=(178, 184, 194, 255))
 d.text((92, 370), "systems bridges, web apps and bots.", font=fs, fill=(130, 136, 146, 255))
-d.text((92, 524), "icecreamplayzyt.github.io/Portfolio", font=fm, fill=(92, 98, 108, 255))
+d.text((92, 524), "byrealice.github.io", font=fm, fill=(92, 98, 108, 255))
 og.convert("RGB").save("public/og.png", optimize=True)
 
 # Clean crisp SVG favicon with back ring, lit sphere gradient, and front ring

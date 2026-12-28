@@ -71,7 +71,7 @@ export function IdroidChapter() {
         <div className="links">
           <a
             className="ln"
-            href="https://github.com/IcecreamplayzYT/iDroid"
+            href="https://github.com/byrealice/iDroid"
             target="_blank"
             rel="noopener noreferrer"
           >
