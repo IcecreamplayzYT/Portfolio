@@ -1,8 +1,21 @@
 import { useEffect, useState } from "react";
 import { useReveal } from "../../hooks/useReveal";
 
-const STATES = ["coding", "thinking", "planning", "searching", "swarm", "running", "idle", "sleeping"] as const;
-const CMD = "npm install -g https://github.com/byrealice/antigravity-rpc/releases/download/v1.5.3/antigrav-rpc-1.5.3.tgz && antigrav-rpc setup";
+// Exact activity states and Discord card labels from byrealice/antigravity-rpc (src/types.ts & src/state.ts)
+const STATES = [
+  { id: "coding", label: "Cookin Code" },
+  { id: "thinking", label: "Brainstorming" },
+  { id: "planning", label: "Scheming" },
+  { id: "searching", label: "Digging Around" },
+  { id: "swarm", label: "Swarm Mode" },
+  { id: "terminal", label: "Terminal Wizardry" },
+  { id: "idle", label: "Chillin" },
+  { id: "sleeping", label: "Catching Zzzs" },
+] as const;
+
+type StateId = (typeof STATES)[number]["id"];
+
+const CMD = "npm install -g https://github.com/byrealice/antigravity-rpc/releases/download/v1.5.4/antigrav-rpc-1.5.4.tgz && antigrav-rpc setup";
 
 const fmt = (sec: number) => {
   const h = String(Math.floor(sec / 3600)).padStart(2, "0");
@@ -11,16 +24,18 @@ const fmt = (sec: number) => {
   return `${h}:${m}:${s}`;
 };
 
-const pickOther = (current: (typeof STATES)[number]): (typeof STATES)[number] => {
-  const pool = STATES.filter((s) => s !== current);
-  return pool[Math.floor(Math.random() * pool.length)];
+const pickOther = (current: StateId): StateId => {
+  const pool = STATES.filter((s) => s.id !== current);
+  return pool[Math.floor(Math.random() * pool.length)].id;
 };
 
 export function AntigravRpcChapter() {
   const sectionRef = useReveal<HTMLElement>();
-  const [state, setState] = useState<(typeof STATES)[number]>("coding");
+  const [state, setState] = useState<StateId>("coding");
   const [elapsed, setElapsed] = useState(0);
   const [copied, setCopied] = useState(false);
+
+  const active = STATES.find((s) => s.id === state) ?? STATES[0];
 
   useEffect(() => {
     const id = window.setInterval(() => setElapsed((s) => s + 1), 1000);
@@ -54,19 +69,21 @@ export function AntigravRpcChapter() {
 
         <div className="piece rpc" data-interactive>
           <div className="rpc__card">
-            <div className="rpc__head">playing antigravity</div>
+            <div className="rpc__head">Playing</div>
             <div className="rpc__row">
               <img
                 className="rpc__sprite"
-                key={state}
-                src={`${import.meta.env.BASE_URL}sprites/gemini_${state === "running" ? "terminal" : state}.gif`}
-                alt={state}
+                key={active.id}
+                src={`${import.meta.env.BASE_URL}sprites/gemini_${active.id}.gif`}
+                alt={active.label}
+                title={`${active.label} · Gemini`}
                 width={96}
                 height={96}
               />
               <div className="rpc__meta">
                 <b>Antigravity</b>
-                <span className="rpc__state">{state}</span>
+                <div className="rpc__state">{active.label}</div>
+                <div className="rpc__model">Gemini</div>
                 <div className="t mono">{fmt(elapsed)} elapsed</div>
               </div>
             </div>
@@ -75,14 +92,14 @@ export function AntigravRpcChapter() {
           <div className="rpc__tabs" role="tablist" aria-label="Presence state">
             {STATES.map((s) => (
               <button
-                key={s}
+                key={s.id}
                 type="button"
                 role="tab"
-                aria-selected={state === s}
-                className={state === s ? "on" : undefined}
-                onClick={() => setState(s)}
+                aria-selected={state === s.id}
+                className={state === s.id ? "on" : undefined}
+                onClick={() => setState(s.id)}
               >
-                {s}
+                {s.id}
               </button>
             ))}
           </div>

@@ -50,9 +50,10 @@
 }
 .rpc__meta { font-size: 13px; line-height: 1.45; color: #dbdee1; min-width: 0; }
 .rpc__meta b { display: block; font-weight: 600; color: #f2f3f5; }
+.rpc__model { color: #b5bac1; }
 .rpc__meta .t { color: #949ba4; }
 .rpc__state {
-  display: inline-block;
+  display: block;
   transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
 }
 .rpc__tabs {
